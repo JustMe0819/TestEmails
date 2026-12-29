@@ -16,7 +16,7 @@ button,input,textarea,select{font:inherit;color:inherit}
 button{cursor:pointer}
 :focus-visible{outline:2px solid var(--acc);outline-offset:2px}
 .top{background:var(--ink);color:#fff;display:flex;align-items:center;gap:24px;padding:0 20px;min-height:52px;flex-wrap:wrap}
-.top strong{font-size:16px}
+.home{font-size:16px;font-weight:700;color:#fff;text-decoration:none;padding:12px 0}.home:hover{text-decoration:underline}
 .top nav{display:flex;align-self:stretch}
 .top nav a{color:#c4cbd3;text-decoration:none;padding:14px 16px;border-bottom:3px solid transparent}
 .top nav a[aria-current]{color:#fff;border-color:#5fd0b0}
@@ -107,7 +107,7 @@ dialog ol{padding-left:20px}
 </head>
 <body>
 <header class="top" id="top">
-  <strong>Aperçus email</strong>
+  <a class="home" id="home" href="#/tests" title="Accueil : nouveau test">Aperçus email</a>
   <nav><a href="#/tests">Tests</a><a href="#/projets">Projets</a></nav>
   <button class="r" id="cfgBtn">Réglages GitHub</button>
 </header>
@@ -517,7 +517,10 @@ async function loadTest(m){if(m.local)return{...await unpack(unb64(m.z)),id:m.id
 
 /* ---------- Pages ---------- */
 const blank=()=>({projet:'',nom:'',expediteur:'',objet:'',preheader:'',html:''});
-let cur=Object.assign(blank(),store.get('brouillon',{}));
+let cur=blank();
+/* le brouillon ne garde que le travail non enregistré */
+const draft=()=>{const d=store.get('brouillon',null);return d?.html?.trim()&&(d.dirty||!d.id)?d:null};
+function home(){cur=blank();if(location.hash==='#/tests')pageTests();else location.hash='#/tests';scrollTo(0,0)}
 const main=$('#main');
 const SAMPLE=`<!DOCTYPE html>
 <html lang="fr" xmlns:v="urn:schemas-microsoft-com:vml">
@@ -549,15 +552,15 @@ const SAMPLE=`<!DOCTYPE html>
 
 function pageTests(){
  const right=h('div'),lintBox=h('div',{class:'lint'}),out=h('div',{'aria-live':'polite'}),inp={};
- const field=(k,l,ph,extra)=>{const i=inp[k]=h('input',{value:cur[k]||'',placeholder:ph,autocomplete:'off',...extra,oninput(){cur[k]=i.value;later()}});return h('label',{class:'f'},h('span',{},l),i)};
+ const field=(k,l,ph,extra)=>{const i=inp[k]=h('input',{value:cur[k]||'',placeholder:ph,autocomplete:'off',...extra,oninput(){cur[k]=i.value;cur.dirty=true;later()}});return h('label',{class:'f'},h('span',{},l),i)};
  const ta=h('textarea',{spellcheck:'false',placeholder:'<!DOCTYPE html>…'});ta.value=cur.html;
- const show=()=>{store.set('brouillon',cur);right.replaceChildren();lintBox.replaceChildren();live=[];
-  if(!cur.html.trim()){right.append(h('div',{class:'empty'},h('h1',{},"Colle le code HTML de ton email"),h('p',{},"Les aperçus Gmail, Outlook, iPhone et Mac s'affichent ici, en mode clair et en mode sombre. Tu peux aussi déposer un fichier .html dans la page."),h('button',{class:'btn',onclick(){Object.assign(cur,{html:SAMPLE,objet:'La carte de janvier est arrivée',expediteur:'Restaurant Exemple'});pageTests()}},'Essayer avec un exemple')));return}
+ const show=()=>{if(cur.dirty&&cur.html.trim())store.set('brouillon',cur);const d=draft();right.replaceChildren();lintBox.replaceChildren();live=[];
+  if(!cur.html.trim()){right.append(h('div',{class:'empty'},h('h1',{},"Colle le code HTML de ton email"),h('p',{},"Les aperçus Gmail, Outlook, iPhone et Mac s'affichent ici, en mode clair et en mode sombre. Tu peux aussi déposer un fichier .html dans la page."),h('button',{class:'btn',onclick(){Object.assign(cur,{html:SAMPLE,objet:'La carte de janvier est arrivée',expediteur:'Restaurant Exemple'});pageTests()}},'Essayer avec un exemple'),d&&h('p',{style:'margin-top:22px'},'Un email non enregistré est encore disponible'+(d.nom||d.objet?` : « ${d.nom||d.objet} »`:'')+'. ',h('button',{class:'link',style:'font-size:inherit',onclick(){cur={...blank(),...d,dirty:true};pageTests()}},'Le reprendre'))));return}
   board(right,{...cur});
   const l=lint(cur.html);lintBox.append(h('h2',{},l.length?'Points à vérifier':'Aucun problème courant détecté'),h('ul',{},l.map(([a,b])=>h('li',{},h('b',{},a),b))));
  };
  let tm;const later=()=>{clearTimeout(tm);tm=setTimeout(show,450)};
- const setHtml=v=>{cur.html=v;if(!cur.objet){const m=new DOMParser().parseFromString(v,'text/html').title.trim();if(m){cur.objet=m;inp.objet.value=m}}later()};
+ const setHtml=v=>{cur.html=v;cur.dirty=true;if(!cur.objet){const m=new DOMParser().parseFromString(v,'text/html').title.trim();if(m){cur.objet=m;inp.objet.value=m}}later()};
  ta.oninput=()=>setHtml(ta.value);
  const file=h('input',{type:'file',accept:'.html,.htm,.txt',hidden:true,async onchange(){if(file.files[0]){ta.value=await file.files[0].text();setHtml(ta.value)}}});
  const doSave=async asNew=>{
@@ -566,7 +569,7 @@ function pageTests(){
   if(!cur.projet.trim())cur.projet=inp.projet.value='Sans projet';
   if(asNew){delete cur.id;delete cur.key;delete cur.local}
   btns.querySelectorAll('button').forEach(b=>b.disabled=true);out.replaceChildren(h('p',{class:'msg'},'Enregistrement…'));
-  try{cur=await saveTest({...cur});store.set('brouillon',cur);drawBtns();result()}
+  try{cur=await saveTest({...cur,dirty:undefined});store.set('brouillon',null);drawBtns();result()}
   catch(e){console.error(e);out.replaceChildren(h('p',{class:'msg err'},e.status||!(e instanceof TypeError)?e.message:'Impossible de joindre GitHub. Vérifie ta connexion.'));drawBtns()}
  };
  const btns=h('div'),drawBtns=()=>btns.replaceChildren(h('button',{class:'btn p',type:'button',onclick:()=>doSave(false)},cur.id?'Enregistrer les modifications':'Enregistrer et créer le lien'),cur.id?h('button',{class:'btn',type:'button',onclick:()=>doSave(true)},'Enregistrer comme nouveau test'):'');
@@ -575,15 +578,16 @@ function pageTests(){
   if(cur.local)s.textContent=(location.protocol==='file:'?"Le site n'est pas encore en ligne : ce lien ne marchera que sur cet ordinateur. ":'')+"Lien long, car il contient tout l'email : certaines messageries peuvent le couper. Connecte GitHub dans les réglages pour obtenir un lien court.";
   else{const id=cur.id;s.textContent='Mise en ligne…';(async()=>{for(let n=0;n<40&&s.isConnected&&cur.id===id;n++){if(await publicText(id)){s.textContent="En ligne. Après une modification, compte jusqu'à 10 minutes avant que le client voie la nouvelle version.";return}await wait(5000)}if(s.isConnected)s.textContent="Le lien n'est pas encore actif. Vérifie que GitHub Pages est activé sur ce dépôt."})()}};
  main.replaceChildren(h('div',{class:'work'},h('form',{class:'side',onsubmit:e=>e.preventDefault()},
+  h('button',{class:'btn',type:'button',style:'width:100%;margin-bottom:16px',onclick:home},'+ Nouveau test'),
   h('label',{class:'f'},h('span',{},"Code HTML de l'email"),ta),
-  h('div',{class:'row',style:'margin:-4px 0 16px;gap:16px'},h('button',{class:'link',type:'button',onclick:()=>file.click()},'Ouvrir un fichier'),h('button',{class:'link',type:'button',onclick(){cur=blank();pageTests()}},'Nouveau test'),file),
+  h('div',{class:'row',style:'margin:-4px 0 16px;gap:16px'},h('button',{class:'link',type:'button',onclick:()=>file.click()},'Ouvrir un fichier'),file),
   field('projet','Projet ou client','Nom du client',{list:'pj'}),h('datalist',{id:'pj'}),field('nom','Nom du test','Newsletter janvier, V2'),field('expediteur','Expéditeur','Nom affiché'),field('objet','Objet',''),field('preheader','Texte de prévisualisation',''),
   h('div',{class:'save'},btns,out),lintBox),right));
  drawBtns();result();show();
  listTests().then(l=>$('#pj')?.append(...[...new Set(l.map(x=>x.projet))].map(p=>h('option',{value:p})))).catch(()=>{});
 }
 addEventListener('dragover',e=>{if(location.hash.startsWith('#/tests'))e.preventDefault()});
-addEventListener('drop',async e=>{if(!location.hash.startsWith('#/tests'))return;const f=e.dataTransfer.files[0];if(!f)return;e.preventDefault();cur={...blank(),projet:cur.projet,expediteur:cur.expediteur,html:await f.text()};cur.objet=new DOMParser().parseFromString(cur.html,'text/html').title.trim();pageTests()});
+addEventListener('drop',async e=>{if(!location.hash.startsWith('#/tests'))return;const f=e.dataTransfer.files[0];if(!f)return;e.preventDefault();cur={...blank(),projet:cur.projet,expediteur:cur.expediteur,html:await f.text(),dirty:true};cur.objet=new DOMParser().parseFromString(cur.html,'text/html').title.trim();pageTests()});
 
 async function pageProjets(){
  const box=h('div',{},h('p',{class:'msg'},'Chargement…')),q=h('input',{type:'search',placeholder:'Rechercher','aria-label':'Rechercher un projet ou un test',oninput:()=>draw()});let list=[];
@@ -598,7 +602,7 @@ async function pageProjets(){
    h('div',{},h('b',{},t.nom),h('small',{},new Date(t.date).toLocaleString('fr-FR',{dateStyle:'medium',timeStyle:'short'})+(t.local&&G?', sur cet ordinateur seulement':''))),
    h('button',{class:'btn',onclick:async()=>{try{cur={...blank(),...await loadTest(t)};location.hash='#/tests'}catch(e){fail(e)}}},'Ouvrir'),
    h('button',{class:'btn',onclick:e=>copy(t.local?`${site()}#/v/${t.z}`:shortLink(t),e.target)},'Copier le lien'),
-   h('button',{class:'btn d',onclick:async()=>{if(await ask('Supprimer ce test ?',`« ${t.nom} » sera supprimé et son lien ne fonctionnera plus pour le client.`,[['Supprimer',1,'p'],['Annuler',0]]))try{await removeTest(t);if(cur.id===t.id){cur=blank();store.set('brouillon',cur)}list=list.filter(x=>x!==t);draw()}catch(e){fail(e)}}},'Supprimer')))));
+   h('button',{class:'btn d',onclick:async()=>{if(await ask('Supprimer ce test ?',`« ${t.nom} » sera supprimé et son lien ne fonctionnera plus pour le client.`,[['Supprimer',1,'p'],['Annuler',0]]))try{await removeTest(t);if(cur.id===t.id){cur=blank();store.set('brouillon',null)}list=list.filter(x=>x!==t);draw()}catch(e){fail(e)}}},'Supprimer')))));
  };
  try{list=await listTests();draw()}catch(e){list=store.get('tests',[]).map(x=>({...x,local:true}));draw();fail(e instanceof TypeError?Error('Impossible de joindre GitHub. Vérifie ta connexion.'):e)}
 }
@@ -632,6 +636,9 @@ async function openCfg(){
  if(isMember()){if(await ask("Connecté à l'équipe","Tes tests sont enregistrés dans l'espace partagé. Les réglages sont gérés par la personne qui t'a invité.",[['Fermer',0,'p'],['Se déconnecter',1]]))logout();return}
  $('#cRepo').value=G?.repo||guess();$('#cTok').value='';$('#cTok').placeholder=G?'Enregistré. Remplis seulement pour le remplacer':'github_pat_…';$('#cPw').value='';$('#cPw').placeholder=G?'Enregistré. Remplis seulement pour le changer':'';$('#cErr').textContent='';$('#cOut').hidden=$('#cInv').hidden=!G;$('#cfg').showModal()}
 const cfgLabel=()=>$('#cfgBtn').textContent=isMember()?'Équipe':G?'GitHub connecté':'Réglages GitHub';
+$('#home').onclick=e=>{e.preventDefault();home()};
+/* onglet Tests : page vide, sauf si un email est en cours et pas encore enregistré */
+$('nav a').onclick=e=>{if(!cur.dirty){e.preventDefault();home()}};
 $('#cfgBtn').onclick=openCfg;
 $('#cInvB').onclick=async e=>copy(await inviteLink(),e.target);
 function logout(){G=null;store.set('github',null);cfgLabel();$('#cfg').close();route()}
