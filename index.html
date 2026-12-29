@@ -1,0 +1,602 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="robots" content="noindex,nofollow">
+<meta name="referrer" content="no-referrer">
+<title>Aperçus email</title>
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='7' fill='%230b5d4b'/%3E%3Cpath d='M7 11l9 7 9-7M7 10h18v13H7z' fill='none' stroke='white' stroke-width='2'/%3E%3C/svg%3E">
+<style>
+:root{color-scheme:light;--bg:#e9ecef;--panel:#fff;--ink:#15191e;--soft:#56606b;--line:#ccd2d8;--acc:#0b5d4b;--acc2:#e0efea;--bad:#a4261d;--warn:#7a4b00}
+*{box-sizing:border-box}
+[hidden]{display:none!important}
+body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.45 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif}
+button,input,textarea,select{font:inherit;color:inherit}
+button{cursor:pointer}
+:focus-visible{outline:2px solid var(--acc);outline-offset:2px}
+.top{background:var(--ink);color:#fff;display:flex;align-items:center;gap:24px;padding:0 20px;min-height:52px;flex-wrap:wrap}
+.top strong{font-size:16px}
+.top nav{display:flex;align-self:stretch}
+.top nav a{color:#c4cbd3;text-decoration:none;padding:14px 16px;border-bottom:3px solid transparent}
+.top nav a[aria-current]{color:#fff;border-color:#5fd0b0}
+.top .r{margin-left:auto;background:none;border:1px solid #59636e;color:#fff;border-radius:6px;padding:6px 12px}
+.btn{border:1px solid var(--line);background:#fff;border-radius:6px;padding:8px 14px;white-space:nowrap}
+.btn:hover{border-color:var(--soft)}
+.btn.p{background:var(--acc);border-color:var(--acc);color:#fff;font-weight:600}
+.btn.p:hover{background:#084a3b}
+.btn:disabled{opacity:.5;cursor:default}
+.btn.d{color:var(--bad)}
+.work{display:grid;grid-template-columns:340px minmax(0,1fr);align-items:start}
+.side{background:var(--panel);padding:18px;border-right:1px solid var(--line);position:sticky;top:0;height:100vh;overflow:auto}
+.f{display:block;margin-bottom:12px}
+.f span{display:block;font-size:13px;font-weight:600;margin-bottom:4px}
+.f input,.f textarea{width:100%;border:1px solid #98a2ac;border-radius:6px;padding:8px 10px;background:#fff}
+.f textarea{height:210px;font:12px/1.45 ui-monospace,Menlo,Consolas,monospace;resize:vertical;white-space:pre;overflow:auto}
+.row{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
+.link{color:var(--acc);background:none;border:0;padding:0;text-decoration:underline;font-size:13px}
+.save{border-top:1px solid var(--line);padding-top:14px;margin-top:4px}
+.save .btn{width:100%;margin-bottom:8px}
+.done{background:var(--acc2);border-radius:8px;padding:12px;margin-top:4px;font-size:14px}
+.done input{width:100%;margin:8px 0;border:1px solid #98a2ac;border-radius:6px;padding:7px;background:#fff;font-size:13px}
+.msg{font-size:13px;color:var(--soft);margin:6px 0}
+.msg.err{color:var(--bad)}
+.lint{margin-top:18px;border-top:1px solid var(--line);padding-top:12px;font-size:13px}
+.lint h2{font-size:14px;margin:0 0 8px}
+.lint ul{margin:0;padding:0;list-style:none}
+.lint li{padding:7px 0;border-top:1px solid #edf0f2}
+.lint b{color:var(--warn);display:block}
+.bar{position:sticky;top:0;z-index:5;background:var(--panel);border-bottom:1px solid var(--line);padding:10px 20px;display:flex;gap:10px 18px;flex-wrap:wrap;align-items:center}
+.seg{display:inline-flex;border:1px solid var(--line);border-radius:6px;overflow:hidden}
+.seg button{border:0;background:#fff;padding:6px 11px;font-size:14px;border-left:1px solid var(--line)}
+.seg button:first-child{border-left:0}
+.seg button[aria-pressed=true]{background:var(--acc);color:#fff}
+.bar .r{margin-left:auto}
+.board{padding:20px}
+.grp{margin:0 0 34px}
+.grp h2{font-size:18px;margin:0}
+.grp>p{margin:2px 0 12px;color:var(--soft);font-size:14px;max-width:75ch}
+.pair{display:flex;gap:20px;flex-wrap:wrap;align-items:flex-start}
+.card .cap{display:flex;justify-content:space-between;align-items:center;gap:8px;font-size:14px;margin-bottom:6px;min-height:28px}
+.card .cap button{font-size:13px}
+.scr{border-radius:8px;overflow:hidden;box-shadow:0 0 0 1px #b9c1c9;background:#fff}
+.scr.dark{background:#17191c}
+.in{transform-origin:0 0}
+.hd{display:flex;gap:12px;align-items:center;padding:14px 16px;border-bottom:1px solid #dfe3e7;font:14px/1.35 system-ui,sans-serif;color:#1b1f24}
+.dark .hd{border-color:#363b41;color:#eceff2}
+.hd i{flex:none;width:38px;height:38px;border-radius:50%;background:#56606b;color:#fff;font-style:normal;font-weight:600;display:grid;place-items:center}
+.hd div{min-width:0}
+.hd b,.hd span{display:block;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.hd small{opacity:.7;font-size:13px}
+.scr iframe{display:block;border:0;width:100%;height:120px}
+.empty{padding:9vh 24px;max-width:60ch;margin:auto}
+.empty h1{font-size:26px;line-height:1.2;margin:0 0 10px}
+.page{max-width:1080px;margin:0 auto;padding:28px 20px}
+.page h1{font-size:26px;margin:0}
+.ph{display:flex;gap:12px 20px;flex-wrap:wrap;align-items:center;margin-bottom:20px}
+.ph input{margin-left:auto;border:1px solid #98a2ac;border-radius:6px;padding:8px 12px;width:260px;max-width:100%}
+.proj{background:var(--panel);border-radius:8px;margin-bottom:16px;padding:4px 18px}
+.proj h2{font-size:17px;margin:12px 0 6px}
+.proj h2 small{font-weight:400;color:var(--soft);font-size:14px}
+.t{display:flex;flex-wrap:wrap;gap:8px 14px;align-items:center;border-top:1px solid #e6eaed;padding:10px 0}
+.t>div:first-child{flex:1 1 260px;min-width:0}
+.t b{display:block;overflow-wrap:anywhere}
+.t small{color:var(--soft)}
+.t .btn{padding:5px 11px;font-size:14px}
+.chead{background:var(--panel);padding:20px 20px 14px}
+.chead h1{margin:0;font-size:24px}
+.chead p{margin:4px 0 0;color:var(--soft);max-width:80ch}
+dialog{border:0;border-radius:10px;padding:24px;width:min(560px,94vw);color:var(--ink);box-shadow:0 12px 50px #0006}
+dialog::backdrop{background:#0008}
+dialog h2{margin:0 0 8px;font-size:20px}
+dialog p,dialog ol{font-size:14px;color:var(--soft)}
+dialog ol{padding-left:20px}
+@media(max-width:900px){.work{grid-template-columns:minmax(0,1fr)}.side{position:static;height:auto;border:0;border-bottom:1px solid var(--line)}.bar{position:static}.bar .r{margin-left:0}}
+@media print{
+ .top,.side,.bar,.cap button,.grp>p,dialog,.chead{display:none!important}
+ body,.board{background:#fff;padding:0}
+ .work{display:block}.grp{margin:0}.grp h2{display:none}.pair{display:block}
+ .card{break-after:page;break-inside:avoid}
+ .grp:last-child .card:last-child{break-after:auto}
+ *{print-color-adjust:exact;-webkit-print-color-adjust:exact}
+}
+</style>
+<style id="pg"></style>
+</head>
+<body>
+<header class="top" id="top">
+  <strong>Aperçus email</strong>
+  <nav><a href="#/tests">Tests</a><a href="#/projets">Projets</a></nav>
+  <button class="r" id="cfgBtn">Réglages GitHub</button>
+</header>
+<main id="main"></main>
+
+<dialog id="cfg"><form method="dialog">
+  <h2>Connexion à GitHub</h2>
+  <p>Les tests sont enregistrés, chiffrés, dans le dépôt qui héberge ce site. C'est ce qui permet les liens courts et le partage des projets dans l'équipe.</p>
+  <ol>
+    <li>Sur GitHub, va dans Settings, Developer settings, Personal access tokens, Fine-grained tokens.</li>
+    <li>Crée un jeton limité à ce seul dépôt, avec la permission <b>Contents : Read and write</b>.</li>
+    <li>Colle-le ici. Il reste dans ce navigateur.</li>
+  </ol>
+  <label class="f"><span>Dépôt (propriétaire/nom)</span><input id="cRepo" placeholder="mon-agence/apercus" autocomplete="off"></label>
+  <label class="f"><span>Jeton GitHub</span><input id="cTok" type="password" autocomplete="off"></label>
+  <label class="f"><span>Mot de passe d'équipe</span><input id="cPw" type="password" autocomplete="off"></label>
+  <p>Toute l'équipe utilise le même mot de passe : il protège la liste des projets. Les clients n'en ont pas besoin.</p>
+  <p class="msg err" id="cErr" role="alert"></p>
+  <div class="row"><button class="btn p" id="cOk" value="x" type="button">Se connecter</button><button class="btn" value="no">Fermer</button><button class="link" id="cOut" type="button">Se déconnecter</button></div>
+</form></dialog>
+<dialog id="ask"><h2 id="aT"></h2><p id="aP"></p><div class="row" id="aB"></div></dialog>
+
+<script>
+"use strict";
+/* ---------- Outils ---------- */
+const $=(s,r=document)=>r.querySelector(s);
+function h(tag,props,...kids){const e=document.createElement(tag);for(const k in props||{}){const v=props[k];if(v==null||v===false)continue;if(k.startsWith('on'))e.addEventListener(k.slice(2),v);else if(k==='class')e.className=v;else if(k in e&&typeof v!=='string')e[k]=v;else e.setAttribute(k,v)}e.append(...kids.flat().filter(x=>x!=null&&x!==false));return e}
+const store={get(k,d){try{return JSON.parse(localStorage.getItem('apmail:'+k))??d}catch{return d}},set(k,v){try{localStorage.setItem('apmail:'+k,JSON.stringify(v));return true}catch{return false}}};
+const b64=u=>{let s='';for(let i=0;i<u.length;i+=8192)s+=String.fromCharCode(...u.subarray(i,i+8192));return btoa(s)};
+const b64u=u=>b64(u).replace(/\+/g,'-').replace(/\//g,'_').replace(/=+$/,'');
+const unb64=s=>Uint8Array.from(atob(s.replace(/-/g,'+').replace(/_/g,'/').replace(/\s/g,'')),c=>c.charCodeAt(0));
+const pipe=async(u,t)=>new Uint8Array(await new Response(new Blob([u]).stream().pipeThrough(t)).arrayBuffer());
+const pack=o=>pipe(new TextEncoder().encode(JSON.stringify(o)),new CompressionStream('gzip'));
+const unpack=async u=>JSON.parse(new TextDecoder().decode(await pipe(u,new DecompressionStream('gzip'))));
+const rnd=n=>crypto.getRandomValues(new Uint8Array(n));
+const wait=ms=>new Promise(r=>setTimeout(r,ms));
+const aes=raw=>crypto.subtle.importKey('raw',raw,'AES-GCM',false,['encrypt','decrypt']);
+async function seal(o,key){const iv=rnd(12),c=new Uint8Array(await crypto.subtle.encrypt({name:'AES-GCM',iv},key,await pack(o)));const u=new Uint8Array(12+c.length);u.set(iv);u.set(c,12);return b64(u)}
+async function unseal(s,key){const u=unb64(s);return unpack(new Uint8Array(await crypto.subtle.decrypt({name:'AES-GCM',iv:u.subarray(0,12)},key,u.subarray(12))))}
+const slug=s=>(s||'apercu').normalize('NFD').replace(/[\u0300-\u036f]/g,'').replace(/[^\w]+/g,'-').replace(/^-|-$/g,'').toLowerCase().slice(0,60)||'apercu';
+function ask(title,text,btns){return new Promise(res=>{const d=$('#ask');$('#aT').textContent=title;$('#aP').textContent=text;let r=null;$('#aB').replaceChildren(...btns.map(([l,v,c])=>h('button',{class:'btn '+(c||''),onclick(){r=v;d.close()}},l)));d.onclose=()=>res(r);d.showModal()})}
+async function copy(t,b){try{await navigator.clipboard.writeText(t)}catch{const i=h('textarea');i.value=t;document.body.append(i);i.select();document.execCommand('copy');i.remove()}const o=b.textContent;b.textContent='Copié';setTimeout(()=>b.textContent=o,1500)}
+
+/* ---------- Messageries simulées (limites d'après caniemail.com) ---------- */
+const CL=[
+ {id:'gmail-web',fam:'gmail',eng:'gmail',dev:'bureau',w:800,name:'Gmail, ordinateur',dark:'none',note:"En mode sombre, l'interface devient sombre mais Gmail web ne modifie pas les couleurs de l'email."},
+ {id:'gmail-ios',fam:'gmail',eng:'gmail',dev:'mobile',w:390,name:'Gmail, application iPhone',dark:'full',note:"En mode sombre, Gmail sur iPhone inverse toutes les couleurs, sans tenir compte des styles sombres de l'email."},
+ {id:'gmail-android',fam:'gmail',eng:'gmail',dev:'mobile',w:412,name:'Gmail, application Android',dark:'partial',note:"En mode sombre, Gmail sur Android assombrit surtout les fonds clairs et éclaircit les textes foncés."},
+ {id:'outlook-win',fam:'outlook',eng:'word',dev:'bureau',w:800,name:'Outlook classique, Windows',dark:'full',note:"Moteur de Word : pas de coins arrondis, d'images de fond CSS ni de marges internes sur les liens. Le mode sombre inverse toutes les couleurs."},
+ {id:'outlook-web',fam:'outlook',eng:'outlook',dev:'bureau',w:800,name:'Nouvel Outlook et Outlook.com',dark:'partial',note:"En mode sombre, Outlook adapte les couleurs claires et applique les styles [data-ogsc] et [data-ogsb] de l'email."},
+ {id:'outlook-app',fam:'outlook',eng:'outlook',dev:'mobile',w:390,name:'Outlook, application mobile',dark:'partial',note:"Même logique que le nouvel Outlook, sur un écran de téléphone."},
+ {id:'iphone',fam:'apple',eng:'apple',dev:'mobile',w:390,name:'iPhone, Apple Mail',dark:'apple',note:"Le client le plus fidèle. Le mode sombre utilise les styles prévus dans l'email, s'il y en a."},
+ {id:'mac',fam:'apple',eng:'apple',dev:'bureau',w:800,name:'Mac, Apple Mail',dark:'apple',note:"Même moteur que sur iPhone, en grand écran."}
+];
+const split=(s,sep)=>{const o=[];let d=0,q='',c='';for(const ch of s){if(q){if(ch===q)q=''}else if(ch==='"'||ch==="'")q=ch;else if(ch==='('||ch==='[')d++;else if(ch===')'||ch===']')d--;else if(ch===sep&&!d){o.push(c);c='';continue}c+=ch}o.push(c);return o};
+
+/* commentaires conditionnels Outlook (version 16) */
+function msoTrue(x){
+ const t=x.toLowerCase().match(/\(|\)|\||&|!|[a-z]+|[\d.]+/g)||[];let i=0;
+ const or=()=>{let v=and();while(t[i]==='|'){i++;const r=and();v=v||r}return v};
+ const and=()=>{let v=un();while(t[i]==='&'){i++;const r=un();v=v&&r}return v};
+ const un=()=>{if(t[i]==='!'){i++;return !un()}if(t[i]==='('){i++;const v=or();i++;return v}
+  let op='';if(/^(gte|gt|lte|lt)$/.test(t[i]))op=t[i++];const n=t[i++];let ver=null;if(/^[\d.]+$/.test(t[i]||''))ver=+t[i++];
+  if(n==='true')return true;if(n!=='mso'&&n!=='vml')return false;if(ver==null||n==='vml')return true;
+  return op==='gte'?16>=ver:op==='gt'?16>ver:op==='lte'?16<=ver:op==='lt'?16<ver:ver===16};
+ return or();
+}
+function conditionals(s){
+ s=s.replace(/<!--\[if([^\]]*)\]>\s*(?:<!--\s*-->|<!-->|-->)([\s\S]*?)<!--\s*<!\[endif\]\s*-->/gi,(m,c,b)=>msoTrue(c)?b:'');
+ s=s.replace(/<!--\[if([^\]]*)\]>([\s\S]*?)<!\[endif\]\s*-->/gi,(m,c,b)=>msoTrue(c)?b:'');
+ return s.replace(/<!\[if([^\]]*)\]>([\s\S]*?)<!\[endif\]>/gi,(m,c,b)=>msoTrue(c)?b:'');
+}
+const PCS=/\(\s*prefers-color-scheme\s*(?::\s*(dark|light|no-preference))?\s*\)/gi;
+const pcs=(s,eng,dark)=>s.replace(PCS,(m,v)=>eng==='apple'&&(!v||v.toLowerCase()===(dark?'dark':'light'))?'(min-width:0px)':'(max-width:0px)');
+
+const NO={
+ gmail:/^(position|top|left|right|bottom|inset|z-index|animation|transition|transform|filter|backdrop-filter|clip-path|mask|text-shadow|visibility|aspect-ratio|flex-direction|flex-wrap|justify-content|align-items|align-content|grid-template|outline-offset|color-scheme|text-underline-offset|shape-)/,
+ outlook:/^(animation|transition|transform|filter|backdrop-filter|clip-path|mask|text-shadow|aspect-ratio|grid-template|outline-offset|color-scheme|text-underline-offset|shape-)/,
+ word:/^(position|top|left|right|bottom|inset|z-index|animation|transition|transform|filter|backdrop-filter|clip-path|mask|text-shadow|visibility|aspect-ratio|flex|justify-content|align-items|align-content|grid|gap|row-gap|column-gap|outline|color-scheme|border-(top|bottom|start|end)-(left|right|start|end)-radius|border-spacing|box-|float|clear|opacity|max-|min-|object-|overflow|white-space|word-spacing|background-(size|clip|origin|position|repeat|attachment|blend)|mix-blend)/
+};
+function banned(eng,p,v,cl){
+ if(NO[eng].test(p))return true;
+ if(/^margin/.test(p)&&(/^-/.test(v)||(eng==='word'&&v==='auto')))return true;
+ if(p==='box-shadow'&&cl.id==='gmail-web')return true;
+ if(p==='position'&&v!=='sticky')return true;
+ if(p==='background-image'&&(eng==='word'?v!=='none'&&v!=='initial':eng==='outlook'&&/gradient\(/.test(v)))return true;
+ if(eng!=='gmail'&&/\b(min|max|clamp)\(/.test(v))return true;
+ if(eng==='word'){if(p==='display'&&v!=='none')return true;const a=v.match(/^rgba\(.*,\s*([\d.]+)\)$/);if(a&&+a[1]<1&&v!=='rgba(0, 0, 0, 0)')return true}
+ return false;
+}
+const noVar=s=>s.replace(/[\w-]+\s*:[^;{}]*\bvar\([^;{}]*(;|(?=\})|$)/g,'');
+function cleanDecl(st,eng,cl){for(let i=st.length-1;i>=0;i--){const p=st[i];if(p&&banned(eng,p,st.getPropertyValue(p),cl))st.removeProperty(p)}}
+function badSel(s,eng){
+ if(eng==='gmail')return /\[|::|:(?!hover)/.test(s.replace(/\[class~=[^\]]*\]/g,''));
+ if(eng==='outlook')return /:(not|has|nth-)/.test(s);
+ return /[>+~*]|:(?!link)|\[/.test(s);
+}
+function css(text,eng,cl,dark){
+ text=pcs(text.replace(/<!--|-->/g,''),eng,dark);
+ if(eng==='apple')return text;
+ const sh=new CSSStyleSheet();try{sh.replaceSync(noVar(text))}catch{return ''}
+ const walk=(rules,inMedia)=>{let o='';for(const r of rules){
+  if(r instanceof CSSStyleRule){
+   const sel=split(r.selectorText,',').map(x=>x.trim()).filter(x=>!badSel(x,eng));
+   cleanDecl(r.style,eng,cl);
+   if(sel.length&&r.style.length)o+=(eng==='word'?sel:sel.map(x=>/^\[data-og/.test(x)?x:'.apm '+x)).join(',')+'{'+r.style.cssText+'}\n';
+  }else if(r instanceof CSSMediaRule){
+   if(eng==='word'||inMedia)continue;
+   if(eng==='gmail'&&(/height|hover|resolution|pixel|motion|pointer/.test(r.conditionText)||(cl.dev==='mobile'&&/orientation/.test(r.conditionText))))continue;
+   o+='@media '+r.conditionText+'{'+walk(r.cssRules,true)+'}\n';
+  }}return o};
+ return walk(sh.cssRules,false);
+}
+function vml(doc){
+ const el=n=>[...doc.getElementsByTagName(n)];
+ for(const n of ['v:roundrect','v:rect','v:shape','v:oval'])for(const e of el(n).reverse()){
+  const st=e.getAttribute('style')||'',g=k=>(st.match(new RegExp('(?:^|;)\\s*'+k+'\\s*:\\s*([^;]+)','i'))||[])[1]?.trim();
+  const fill=[...e.children].find(c=>c.localName==='v:fill'),stroke=(e.getAttribute('stroke')||e.getAttribute('stroked')||'').toLowerCase();
+  const px=v=>v&&/^[\d.]+$/.test(v)?v+'px':v;
+  const w=/percent/.test(st)||!g('width')?'100%':px(g('width')),ht=px(g('height'));
+  let arc=e.getAttribute('arcsize')||'';arc=/%/.test(arc)?parseFloat(arc)/100:/f$/.test(arc)?parseFloat(arc)/65536:parseFloat(arc)||.2;
+  const d=doc.createElement(n==='v:roundrect'&&e.hasAttribute('href')?'a':'div');
+  if(d.localName==='a')d.setAttribute('href',e.getAttribute('href'));
+  const src=fill?.getAttribute('src')||e.getAttribute('src'),noFill=/^(f|false)$/i.test(e.getAttribute('fill')||e.getAttribute('filled')||'');
+  const col=fill?.getAttribute('color')||e.getAttribute('fillcolor');
+  let s=`display:inline-flex!important;flex-direction:column!important;box-sizing:border-box!important;text-decoration:none;max-width:100%!important;width:${w}!important;`;
+  if(ht)s+=`min-height:${ht}!important;`;
+  if(/middle/.test(g('v-text-anchor')||''))s+='justify-content:center!important;';
+  if(!noFill&&col)s+=`background-color:${col};`;
+  if(!noFill&&src)s+=`background-image:url("${src.replace(/["\\]/g,'')}")!important;background-repeat:${fill?.getAttribute('type')==='tile'?'repeat':'no-repeat'}!important;background-size:${fill?.getAttribute('type')==='tile'?'auto':'100% 100%'}!important;background-position:center!important;`;
+  if(!/^(f|false)$/.test(stroke)&&(e.getAttribute('strokecolor')||stroke))s+=`border:${px(e.getAttribute('strokeweight'))||'1px'} solid ${e.getAttribute('strokecolor')||'#000'};`;
+  if(n==='v:roundrect')s+=`border-radius:calc(${ht||'40px'} * ${arc})!important;`;
+  d.setAttribute('style',s);if(fill){while(fill.firstChild)fill.after(fill.firstChild);fill.remove()}
+  while(e.firstChild)d.append(e.firstChild);e.replaceWith(d);
+ }
+ for(const e of el('v:textbox')){const d=doc.createElement('div'),i=(e.getAttribute('inset')||'').split(',').map(x=>x.trim());
+  d.setAttribute('style','padding:'+[1,2,3,0].map((k,n)=>i[k]?(/\d$/.test(i[k])?i[k]+'px':i[k]):(n%2?'.1in':'.05in')).join(' ')+'!important');
+  while(e.firstChild)d.append(e.firstChild);e.replaceWith(d)}
+ for(const e of el('v:image')){const d=doc.createElement('img');d.setAttribute('src',e.getAttribute('src')||'');d.setAttribute('style',e.getAttribute('style')||'');e.replaceWith(d)}
+}
+function build(html,cl,dark){
+ const eng=cl.eng;
+ if(eng==='word')html=conditionals(html).replace(/<((?:v|o|w):[\w]+)([^>]*?)\/>/gi,'<$1$2></$1>');
+ const doc=new DOMParser().parseFromString(html,'text/html'),all=s=>[...doc.querySelectorAll(s)];
+ const metaScheme=all('meta[name="color-scheme"],meta[name="supported-color-schemes"]').some(m=>/dark/i.test(m.content));
+ const cssScheme=/(^|[\s;{])(supported-)?color-scheme\s*:[^;}]*dark/i.test(all('style').map(s=>s.textContent).join('\n'));
+ all('script,noscript,iframe,object,embed,base,xml,meta,template'+(eng==='apple'?'':',link,dialog')).forEach(e=>e.remove());
+ if(eng==='word'){vml(doc);all('form,input,select,textarea,video,audio,svg').forEach(e=>e.remove())}
+ else if(eng==='gmail')all('svg,audio,object').forEach(e=>e.remove());
+ if(eng==='word'||eng==='gmail'||eng==='outlook')all('picture source').forEach(e=>e.remove());
+ [...doc.getElementsByTagName('*')].filter(e=>e.localName.includes(':')).forEach(e=>e.replaceWith(...e.childNodes));
+ for(const s of all('style')){
+  const over=eng==='gmail'&&(s.closest('body')||new Blob([s.textContent]).size>16384);
+  let t=over?'':css(s.textContent,eng,cl,dark);
+  if(s.media&&eng!=='apple'&&eng!=='word')t=`@media ${pcs(s.media,eng,dark)}{${t}}`;
+  else if(s.media)s.media=pcs(s.media,eng,dark);
+  if(eng==='word')s.removeAttribute('media');s.textContent=t;
+ }
+ all('source[media]').forEach(s=>s.setAttribute('media',pcs(s.getAttribute('media'),eng,dark)));
+ for(const e of doc.getElementsByTagName('*')){
+  for(const a of [...e.attributes])if(/^on|^xmlns/i.test(a.name)||!/^[a-z_][\w.-]*$/i.test(a.name)||(/^(href|src|action)$/i.test(a.name)&&/^\s*(javascript|vbscript):/i.test(a.value)))e.removeAttribute(a.name);
+  const raw=e.getAttribute('style');
+  if(raw!=null&&eng!=='apple'){
+   if(eng==='word'&&/mso-hide\s*:\s*all/i.test(raw)){e.dataset.apmdel=1;continue}
+   if(/var\(/.test(raw))e.setAttribute('style',noVar(raw));
+   if(eng!=='word'||!/!important/.test(raw)||!/inline-flex!important|^padding:.*!important$/.test(raw))cleanDecl(e.style,eng,cl);
+   if(eng==='word'){const p=raw.match(/mso-padding-alt\s*:\s*([^;]+)/i);if(p&&e.matches('td,th'))e.style.setProperty('padding',p[1].replace('!important','').trim(),'important')}
+  }
+  if(e.localName==='img'){
+   e.removeAttribute('loading');if(eng!=='apple')e.removeAttribute('srcset');
+   const src=e.getAttribute('src')||'';
+   if((eng==='gmail'&&/^data:/i.test(src))||(eng==='word'&&(/^data:(?!image\/png)/i.test(src)||/\.(webp|avif)(\?|$)/i.test(src))))e.removeAttribute('src');
+   if(eng==='word')for(const k of ['width','height']){const v=e.getAttribute(k)||'';e.style.setProperty(k,/^\d+(px)?$/.test(v)?parseInt(v)+'px':/%$/.test(v)&&k==='width'?v:'auto','important')}
+  }
+ }
+ all('[data-apmdel]').forEach(e=>e.remove());
+ const b=doc.body;let inner=b;
+ if(eng==='gmail'||eng==='outlook'){
+  const d=doc.createElement('div');for(const a of [...b.attributes]){if(/^(class|id|style|dir|lang)$/.test(a.name))d.setAttribute(a.name,a.value)}
+  if(b.getAttribute('bgcolor')&&!d.style.backgroundColor)d.style.backgroundColor=b.getAttribute('bgcolor');
+  while(b.firstChild)d.append(b.firstChild);while(b.attributes.length)b.removeAttribute(b.attributes[0].name);
+  const w=doc.createElement('div');w.className='apm';w.append(doc.createElement('u'),d);b.append(w);inner=d;
+ }
+ const declared=metaScheme||cssScheme,hasBg=/background|bgcolor/i.test(html)||/<img/i.test(html),darkCss=/prefers-color-scheme\s*:\s*dark/i.test(html);
+ const appleDark=eng==='apple'&&dark&&(declared||(!hasBg&&!darkCss));
+ const base=doc.createElement('style');
+ base.textContent=(eng==='gmail'?'body{margin:0;font:13px/1.5 Arial,Helvetica,sans-serif;color:#222}':eng==='outlook'?'body{margin:0;font:15px/1.4 Aptos,Calibri,Arial,sans-serif;color:#000}':eng==='word'?'body{margin:8px;font:16px "Times New Roman",serif;color:#000}':cl.dev==='mobile'?'body{margin:8px;font:17px -apple-system,Helvetica,Arial,sans-serif}':'body{margin:8px;font:13px -apple-system,Helvetica,Arial,sans-serif}')
+  +`html{background:${appleDark?'#1c1c1e':'#fff'};color-scheme:${appleDark?'dark':'light'}}`;
+ doc.head.prepend(base);
+ const end=doc.createElement('style');
+ end.textContent='html,body{height:auto!important;min-height:0!important}html{overflow:hidden!important}'+(eng==='word'?'div,p,span,body{width:auto!important}div,p,span,a,ul,ol,h1,h2,h3,h4,h5,h6,center{padding:0!important}img{border-radius:0}':'')+(appleDark?'html{color-scheme:dark!important}':'');
+ doc.head.append(end);
+ return '<!DOCTYPE html>'+doc.documentElement.outerHTML;
+}
+
+/* ---------- Mode sombre : inversion des couleurs ---------- */
+const rgb=s=>{const m=(s||'').match(/^rgba?\(([\d.]+)[, ]+([\d.]+)[, ]+([\d.]+)(?:[,/ ]+([\d.]+%?))?\)/);return m?[+m[1],+m[2],+m[3],m[4]==null?1:parseFloat(m[4])]:null};
+const lin=c=>(c/=255)<=.04045?c/12.92:((c+.055)/1.055)**2.4,gam=c=>Math.round(255*Math.min(1,Math.max(0,c<=.0031308?12.92*c:1.055*c**(1/2.4)-.055)));
+function lab([r,g,b]){[r,g,b]=[lin(r),lin(g),lin(b)];const f=t=>t>.008856?Math.cbrt(t):7.787*t+16/116;const x=f((.4124*r+.3576*g+.1805*b)/.9505),y=f(.2126*r+.7152*g+.0722*b),z=f((.0193*r+.1192*g+.9505*b)/1.089);return[116*y-16,500*(x-y),200*(y-z)]}
+function unlab([L,a,b]){const y=(L+16)/116,x=y+a/500,z=y-b/200,f=t=>t**3>.008856?t**3:(t-16/116)/7.787,X=.9505*f(x),Y=f(y),Z=1.089*f(z);return[gam(3.2406*X-1.5372*Y-.4986*Z),gam(-.9689*X+1.8758*Y+.0415*Z),gam(.0557*X-.204*Y+1.057*Z)]}
+const inv=c=>{const l=lab(c);l[0]=(100-l[0])*.88+12;return[...unlab(l),c[3]??1]};
+const lum=c=>.2126*lin(c[0])+.7152*lin(c[1])+.0722*lin(c[2]),contrast=(a,b)=>{const x=lum(a),y=lum(b);return(Math.max(x,y)+.05)/(Math.min(x,y)+.05)};
+const str=c=>`rgba(${c[0]},${c[1]},${c[2]},${c[3]??1})`;
+function darken(doc,cl){
+ const win=doc.defaultView,full=cl.dark==='full',els=[doc.body,...doc.body.querySelectorAll('*')].filter(e=>e.style&&!/^(style|br|source)$/.test(e.localName));
+ const read=()=>els.map(e=>{const s=win.getComputedStyle(e);return{c:s.color,b:s.backgroundColor,bw:['Top','Right','Bottom','Left'].map(k=>[k.toLowerCase(),parseFloat(s['border'+k+'Width']),s['border'+k+'Color']])}});
+ const a=read();let b=a;
+ if(cl.eng==='outlook'){for(const e of [doc.documentElement,...els]){e.setAttribute('data-ogsc','');e.setAttribute('data-ogsb','')}b=read()}
+ const flipBg=c=>{if(full)return inv(c);const l=lab(c),ch=Math.hypot(l[1],l[2]);return l[0]>(ch>35?78:55)?inv(c):c};
+ const canvas=[31,31,31,1],eff=new Map(),out=[];doc.documentElement.style.setProperty('background','#1f1f1f','important');
+ els.forEach((e,i)=>{
+  let bg=eff.get(e.parentElement)||canvas;const o=rgb(b[i].b),own=a[i].b!==b[i].b;
+  if(o&&o[3]>0){const n=own?o:flipBg(o);if(!own)out.push([e,'background-color',str(n)]);if(o[3]>.5)bg=n}
+  eff.set(e,bg);
+  if(a[i].c===b[i].c){const c=rgb(a[i].c);if(c){let n=c;if(full)n=inv(c);else if(contrast(c,bg)<4.5){const k=inv(c);if(contrast(k,bg)>contrast(c,bg))n=k}out.push([e,'color',str(n)])}}
+  if(cl.eng!=='outlook')for(const [k,w,col] of a[i].bw){const c=w>0&&rgb(col);if(c&&c[3])out.push([e,`border-${k}-color`,str(full?inv(c):flipBg(c))])}
+ });
+ for(const [e,p,v] of out)e.style.setProperty(p,v,'important');
+}
+
+/* ---------- Affichage d'un aperçu ---------- */
+let live=[];
+function card(test,cl,dark,scale){
+ const ifr=h('iframe',{sandbox:'allow-same-origin',title:`${cl.name}, mode ${dark?'sombre':'clair'}`,scrolling:'no'});
+ const from=test.expediteur||'Expéditeur',inn=h('div',{class:'in',style:`width:${cl.w}px`},
+  h('div',{class:'hd'},h('i',{},from.trim()[0]?.toUpperCase()||'E'),h('div',{},h('b',{},test.objet||test.nom||"Objet de l'email"),h('span',{},from+' ',h('small',{},test.preheader||'')))),ifr);
+ const scr=h('div',{class:'scr'+(dark?' dark':'')},inn);
+ const btn=h('button',{class:'link',onclick:()=>exportPng([c],btn)},'Image PNG');
+ const c={cl,dark,ifr,scr,test,scale,height:0};
+ c.el=h('div',{class:'card'},h('div',{class:'cap'},h('span',{},dark?'Mode sombre':'Mode clair'),btn),scr);
+ c.size=()=>{const room=c.el.closest('.board')?.clientWidth-40,k=c.old||!room?c.scale:Math.min(c.scale,room/cl.w);inn.style.transform=`scale(${k})`;scr.style.width=cl.w*k+'px';scr.style.height=inn.offsetHeight*k+'px'};
+ c.load=()=>{
+  const d=ifr.contentDocument;if(!d)return;d.open();d.write(build(test.html,cl,dark));d.close();
+  let n=0;const fit=()=>{
+   const b=d.body;if(!b||n++>120)return;
+   if(cl.dev==='mobile'){b.style.zoom='';const sw=Math.max(d.documentElement.scrollWidth,b.scrollWidth);if(sw>cl.w+1)b.style.zoom=cl.w/sw}
+   const H=Math.ceil(d.documentElement.getBoundingClientRect().height);
+   if(Math.abs(H-c.height)>0){c.height=H;ifr.style.height=Math.max(H,40)+'px'}c.size()};
+  if(dark&&/full|partial/.test(cl.dark))darken(d,cl);
+  d.addEventListener('click',e=>e.preventDefault(),true);d.addEventListener('submit',e=>e.preventDefault(),true);
+  d.addEventListener('load',fit,true);d.addEventListener('error',fit,true);ifr.addEventListener('load',fit);
+  fit();[60,400,1500,4000].forEach(t=>setTimeout(()=>ifr.isConnected&&fit(),t));
+ };
+ return c;
+}
+const F=Object.assign({fam:'',dev:'',mode:'',zoom:.5},store.get('filtres',{}));
+function seg(label,key,opts,cb){return h('div',{class:'seg',role:'group','aria-label':label},opts.map(([v,l])=>h('button',{type:'button','aria-pressed':String(F[key]===v),onclick(e){F[key]=v;store.set('filtres',F);for(const b of e.target.parentNode.children)b.setAttribute('aria-pressed',String(b===e.target));cb()}},l)))}
+function board(root,test){
+ const area=h('div',{class:'board'}),st=h('span',{class:'msg',role:'status'});
+ const draw=()=>{
+  live=[];area.replaceChildren();
+  for(const cl of CL){if((F.fam&&cl.fam!==F.fam)||(F.dev&&cl.dev!==F.dev))continue;
+   const pair=h('div',{class:'pair'});
+   for(const dark of [false,true]){if(F.mode&&(F.mode==='sombre')!==dark)continue;const c=card(test,cl,dark,F.zoom);live.push(c);pair.append(c.el)}
+   area.append(h('section',{class:'grp'},h('h2',{},cl.name),h('p',{},cl.note),pair));
+  }
+  if(!live.length)area.append(h('p',{},'Aucun aperçu pour ces filtres.'));
+  live.forEach(c=>c.load());
+ };
+ const png=h('button',{class:'btn',onclick:()=>exportPng(live,png,st)},'Images (ZIP)');
+ root.append(h('div',{class:'bar'},
+  seg('Messagerie','fam',[['','Toutes'],['gmail','Gmail'],['outlook','Outlook'],['apple','iPhone et Mac']],draw),
+  seg('Appareil','dev',[['','Tous'],['bureau','Ordinateur'],['mobile','Mobile']],draw),
+  seg('Mode','mode',[['','Clair et sombre'],['clair','Clair'],['sombre','Sombre']],draw),
+  seg('Taille','zoom',[[.5,'50 %'],[.75,'75 %'],[1,'100 %']],()=>live.forEach(c=>{c.scale=F.zoom;c.size()})),
+  h('div',{class:'row r'},st,h('button',{class:'btn',onclick:()=>window.print()},'PDF'),png)),area);
+ draw();
+}
+addEventListener('resize',()=>live.forEach(c=>c.size()));
+addEventListener('beforeprint',()=>{let s='';live.forEach((c,i)=>{c.old=c.scale;c.scale=1;c.size();c.el.style.page='p'+i;s+=`@page p${i}{size:${c.cl.w+40}px ${c.scr.offsetHeight+90}px;margin:20px}`;c.el.querySelector('.cap span').textContent=`${c.cl.name}, mode ${c.dark?'sombre':'clair'}`});$('#pg').textContent=s});
+addEventListener('afterprint',()=>live.forEach(c=>{c.scale=c.old||F.zoom;c.old=0;c.size();c.el.querySelector('.cap span').textContent=c.dark?'Mode sombre':'Mode clair'}));
+
+/* ---------- Export PNG ---------- */
+const cache=new Map();let proxy=false;
+async function dataUrl(u){
+ if(/^data:/.test(u))return u;if(cache.has(u))return cache.get(u);
+ const get=async x=>{const r=await fetch(x,{mode:'cors',credentials:'omit'});if(!r.ok)throw 0;const b=await r.blob();return new Promise(k=>{const f=new FileReader();f.onload=()=>k(f.result);f.readAsDataURL(b)})};
+ let d=null;try{d=await get(u)}catch{if(proxy)try{d=await get('https://wsrv.nl/?url='+encodeURIComponent(u))}catch{}}
+ if(d)cache.set(u,d);return d;
+}
+const URLRE=/url\(\s*(["']?)(.*?)\1\s*\)/g;
+function flat(d){const w=d.defaultView;const go=rs=>{let o='';for(const r of rs){if(r.media&&r.cssRules){if(w.matchMedia(r.conditionText||r.media.mediaText).matches)o+=go(r.cssRules)}else o+=r.cssText+'\n'}return o};let o='';for(const s of d.styleSheets){try{if(!s.media.mediaText||w.matchMedia(s.media.mediaText).matches)o+=go(s.cssRules)}catch{}}return o.replace(/:root\b/g,'html')}
+const imgsOf=c=>[...c.ifr.contentDocument.images].map(i=>i.currentSrc||i.src).filter(u=>/^https?:/.test(u));
+async function raster(c){
+ const d=c.ifr.contentDocument,W=c.cl.w,H=Math.max(c.height,1),cl=d.documentElement.cloneNode(true),oi=[...d.images],ni=[...cl.querySelectorAll('img')];
+ const sub=async s=>{const us=[...new Set([...s.matchAll(URLRE)].map(m=>m[2]))],m={};for(const u of us)m[u]=/^(https?:)?\/\//.test(u)?await dataUrl(new URL(u,location.href).href)||'':u;return s.replace(URLRE,(x,q,u)=>`url("${m[u]}")`)};
+ await Promise.all(ni.map(async(n,i)=>{const o=oi[i],u=o.currentSrc||o.src;n.removeAttribute('srcset');if(u&&o.naturalWidth){const x=await dataUrl(u);if(x)n.setAttribute('src',x);else n.removeAttribute('src');if(!x){n.style.setProperty('width',o.offsetWidth+'px','important');n.style.setProperty('height',o.offsetHeight+'px','important')}}else n.removeAttribute('src')}));
+ for(const e of cl.querySelectorAll('[style*="url("]'))e.setAttribute('style',await sub(e.getAttribute('style')));
+ for(const e of cl.querySelectorAll('[background]')){const x=await dataUrl(new URL(e.getAttribute('background'),location.href).href);x?e.setAttribute('background',x):e.removeAttribute('background')}
+ cl.querySelectorAll('style,link,title,source').forEach(e=>e.remove());
+ const s=d.createElement('style');s.textContent=await sub(flat(d));cl.querySelector('head').append(s);
+ const bg=d.defaultView.getComputedStyle(d.documentElement).backgroundColor;
+ cl.style.cssText+=`;display:block;width:${W}px;height:${H}px`;
+ let xml=new XMLSerializer().serializeToString(cl).replace(/[\x00-\x08\x0b\x0c\x0e-\x1f]/g,'');
+ const img=new Image();img.src='data:image/svg+xml;charset=utf-8,'+encodeURIComponent(`<svg xmlns="http://www.w3.org/2000/svg" width="${W}" height="${H}"><foreignObject width="${W}" height="${H}">${xml}</foreignObject></svg>`);
+ await img.decode();await wait(80);
+ const T=92,k=(H+T)*2>16000?Math.max(.5,16000/(H+T)):2,cv=h('canvas');cv.width=W*k;cv.height=(H+T)*k;const x=cv.getContext('2d');x.scale(k,k);
+ x.fillStyle=c.dark?'#17191c':'#fff';x.fillRect(0,0,W,H+T);x.fillStyle=c.dark?'#b4bcc4':'#56606b';x.font='13px system-ui,sans-serif';
+ const cut=(t,m)=>{if(x.measureText(t).width<=m)return t;while(t&&x.measureText(t+'…').width>m)t=t.slice(0,-1);return t+'…'};
+ x.fillText(cut(`${c.cl.name}, mode ${c.dark?'sombre':'clair'}`,W-32),16,24);x.fillStyle=c.dark?'#eceff2':'#1b1f24';x.font='600 16px system-ui,sans-serif';x.fillText(cut(c.test.objet||c.test.nom||"Objet de l'email",W-32),16,52);x.font='14px system-ui,sans-serif';x.fillText(cut(c.test.expediteur||'Expéditeur',W-32),16,74);
+ x.fillStyle=bg;x.fillRect(0,T,W,H);x.drawImage(img,0,T,W,H);
+ return new Promise((r,j)=>cv.toBlob(b=>b?r(b):j(Error('image trop grande')),'image/png'));
+}
+const CRC=(()=>{const t=[];for(let n=0;n<256;n++){let c=n;for(let k=0;k<8;k++)c=c&1?0xedb88320^c>>>1:c>>>1;t[n]=c>>>0}return u=>{let c=~0;for(const b of u)c=t[(c^b)&255]^c>>>8;return ~c>>>0}})();
+function zip(files){const parts=[],cd=[];let off=0,size=0;for(const [name,u] of files){const n=new TextEncoder().encode(name),c=CRC(u),hd=(sig,extra)=>{const b=new DataView(new ArrayBuffer(extra?46:30));let p=0;const w=(v,s)=>{s===4?b.setUint32(p,v,true):b.setUint16(p,v,true);p+=s};w(sig,4);if(extra)w(20,2);w(20,2);w(0x800,2);w(0,2);w(0,2);w(0x5d9d,2);w(c,4);w(u.length,4);w(u.length,4);w(n.length,2);w(0,2);if(extra){w(0,2);w(0,2);w(0,2);w(0,4);w(off,4)}return new Uint8Array(b.buffer)};
+ parts.push(hd(0x04034b50),n,u);const e=hd(0x02014b50,1);cd.push(e,n);size+=e.length+n.length;off+=30+n.length+u.length}
+ const e=new DataView(new ArrayBuffer(22));e.setUint32(0,0x06054b50,true);e.setUint16(8,files.length,true);e.setUint16(10,files.length,true);e.setUint32(12,size,true);e.setUint32(16,off,true);return new Blob([...parts,...cd,new Uint8Array(e.buffer)],{type:'application/zip'})}
+function save(b,n){const a=h('a',{href:URL.createObjectURL(b),download:n});document.body.append(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(a.href),20000)}
+async function exportPng(cs,btn,st){
+ if(!cs.length)return;const old=btn.textContent;btn.disabled=true;btn.textContent='Préparation…';if(st)st.textContent='';
+ try{
+  const us=[...new Set(cs.flatMap(imgsOf))],r=await Promise.all(us.map(dataUrl)),ko=r.filter(x=>!x).length;
+  if(ko&&!proxy){
+   const a=await ask('Images protégées',`${ko} image${ko>1?'s':''} de cet email ${ko>1?'refusent':'refuse'} la copie par le navigateur. Le service externe wsrv.nl peut les récupérer : il recevra uniquement l'adresse de ces images. Sinon, l'export PDF les inclut sans intermédiaire.`,[['Utiliser wsrv.nl','proxy','p'],['Exporter en PDF','pdf'],['Exporter sans ces images','sans']]);
+   if(!a)return;if(a==='pdf'){btn.disabled=false;window.print();return}if(a==='proxy')proxy=true;
+  }
+  const base=slug(cs[0].test.nom||cs[0].test.objet),files=[];let i=0;
+  for(const c of cs){btn.textContent=`Image ${++i} sur ${cs.length}`;files.push([`${base}_${c.cl.id}_${c.dark?'sombre':'clair'}.png`,await raster(c)])}
+  if(files.length===1)save(files[0][1],files[0][0]);
+  else{const z=[];for(const [n,b] of files)z.push([n,new Uint8Array(await b.arrayBuffer())]);save(zip(z),base+'_apercus.zip')}
+ }catch(e){console.error(e);await ask("L'export n'a pas abouti","Essaie avec Chrome ou Edge, ou utilise l'export PDF.",[['Fermer',1]])}
+ finally{btn.disabled=false;btn.textContent=old}
+}
+
+/* ---------- Points à vérifier ---------- */
+function lint(html){
+ const o=[],add=(t,d)=>o.push([t,d]),doc=new DOMParser().parseFromString(html,'text/html'),im=[...doc.images],size=new Blob([html]).size,pl=(n,s)=>`${n} ${s}${n>1?'s':''}`;
+ if(size>102*1024)add(`Email de ${Math.round(size/1024)} Ko`,"Gmail coupe les emails au-delà de 102 Ko environ et affiche un lien vers la suite.");
+ const st=[...doc.querySelectorAll('style')];if(st.some(s=>new Blob([s.textContent]).size>16384))add('Bloc de styles trop lourd','Gmail ignore un bloc <style> de plus de 16 Ko. Découpe-le en plusieurs.');
+ if(st.some(s=>s.closest('body')))add('Styles placés dans le <body>','Gmail les ignore. Déplace-les dans le <head>.');
+ const rel=im.filter(i=>!/^(https?:|data:|cid:|\/\/)/i.test(i.getAttribute('src')||''));if(rel.length)add(pl(rel.length,'image')+' sans adresse complète',"Une image doit avoir une adresse commençant par https:// pour s'afficher chez le destinataire.");
+ const na=im.filter(i=>!i.hasAttribute('alt'));if(na.length)add(pl(na.length,'image')+' sans attribut alt','Le texte alt est affiché quand les images sont bloquées.');
+ const nw=im.filter(i=>!i.getAttribute('width'));if(nw.length)add(pl(nw.length,'image')+' sans attribut width','Outlook classique les affiche à leur taille réelle, parfois énorme.');
+ if(im.some(i=>/^data:/i.test(i.getAttribute('src')||'')))add('Images intégrées en base64','Gmail ne les affiche pas.');
+ if(im.some(i=>/\.(webp|avif)(\?|$)/i.test(i.getAttribute('src')||'')))add('Images WebP ou AVIF',"Outlook classique ne les affiche pas. Utilise du JPG ou du PNG.");
+ if(/background(-image)?\s*:[^;"}]*url\(/i.test(html)&&!/<v:(rect|image|fill|background)/i.test(html))add('Image de fond','Outlook classique ne l\'affiche pas sans code VML. Prévois une couleur de fond.');
+ if(!/name=["']?(supported-)?color-scheme/i.test(html))add('Mode sombre non déclaré','Ajoute la balise meta color-scheme pour contrôler le rendu sombre sur iPhone et Mac.');
+ if(!/name=["']?viewport/i.test(html))add('Balise viewport absente','Le rendu mobile peut être trop petit.');
+ if(/display\s*:\s*(flex|grid)/i.test(html))add('Mise en page flex ou grid','Outlook classique ne la gère pas. Utilise des tableaux.');
+ if(/<(form|video|audio)\b/i.test(html))add('Formulaire, vidéo ou audio','Beaucoup de messageries ne les affichent pas.');
+ return o;
+}
+
+/* ---------- Stockage : GitHub chiffré, ou ce navigateur ---------- */
+let G=store.get('github',null);
+const guess=()=>{const m=location.hostname.match(/^(.+)\.github\.io$/);if(!m)return '';return m[1]+'/'+(location.pathname.split('/')[1]&&!/\.html$/.test(location.pathname.split('/')[1])?location.pathname.split('/')[1]:m[1]+'.github.io')};
+async function gh(path,opt={},g=G){const r=await fetch(`https://api.github.com/repos/${g.repo}${path}`,{cache:'no-store',...opt,headers:{Authorization:'Bearer '+g.token,Accept:'application/vnd.github+json','X-GitHub-Api-Version':'2022-11-28'}});
+ if(r.status===404)return null;if(!r.ok){const e=Error(r.status===401?'Le jeton GitHub est refusé ou expiré.':r.status===403?"Le jeton n'a pas le droit d'écrire dans ce dépôt.":'GitHub a répondu avec une erreur ('+r.status+').');e.status=r.status;throw e}return r.status===204?{}:r.json()}
+const teamKey=async g=>{const k=await crypto.subtle.importKey('raw',new TextEncoder().encode(g.pw),'PBKDF2',false,['deriveKey']);return crypto.subtle.deriveKey({name:'PBKDF2',hash:'SHA-256',iterations:300000,salt:new TextEncoder().encode('apercus:'+g.repo.toLowerCase())},k,{name:'AES-GCM',length:256},false,['encrypt','decrypt'])};
+const getFile=async(p,g)=>{const f=await gh('/contents/'+p,{},g);return f?{sha:f.sha,text:atob(f.content.replace(/\s/g,''))}:null};
+const putFile=(p,text,sha,msg)=>gh('/contents/'+p,{method:'PUT',body:JSON.stringify({message:msg,content:btoa(text),sha})}).then(r=>{if(!r)throw Error("Dépôt introuvable, ou jeton sans droit d'écriture.");return r});
+async function readIndex(g=G){const f=await getFile('tests/index.txt',g);if(!f)return{list:[]};try{return{list:await unseal(f.text,await teamKey(g)),sha:f.sha}}catch{throw Error("Le mot de passe d'équipe ne correspond pas à celui déjà utilisé.")}}
+async function editIndex(fn){for(let i=0;;i++){const x=await readIndex();const l=fn(x.list);try{return await putFile('tests/index.txt',await seal(l,await teamKey(G)),x.sha,'Mise à jour de la liste')}catch(e){if(i>4||![409,422].includes(e.status))throw e;await wait(400+Math.random()*900)}}}
+const site=()=>location.href.split('#')[0];
+const shortLink=t=>`${site()}#/t/${t.id}.${t.key}`;
+async function saveTest(t){
+ t.date=new Date().toISOString();
+ if(!G){const l=store.get('tests',[]),id=t.id&&t.local?t.id:b64u(rnd(8)),z=b64u(await pack({...t,id,local:undefined,key:undefined}));
+  const m={id,projet:t.projet,nom:t.nom,objet:t.objet,date:t.date,z};if(!store.set('tests',[m,...l.filter(x=>x.id!==id)]))throw Error("La mémoire de ce navigateur est pleine. Connecte GitHub pour continuer.");
+  return{...t,id,local:true,link:`${site()}#/v/${z}`}}
+ const wasLocal=t.local&&t.id,fresh=!t.key;if(fresh){t={...t,id:b64u(rnd(8)).replace(/^[-_]/,'a'),key:b64u(rnd(16)),local:false}}
+ const p=`tests/${t.id}.txt`,body={...t};delete body.key;delete body.local;delete body.link;
+ for(let i=0;;i++){const old=fresh?null:await getFile(p);try{await putFile(p,await seal(body,await aes(unb64(t.key))),old?.sha,'Test '+t.id);break}catch(e){if(i>2||![409,422].includes(e.status))throw e;await wait(700)}}
+ await editIndex(l=>[{id:t.id,key:t.key,projet:t.projet,nom:t.nom,objet:t.objet,date:t.date},...l.filter(x=>x.id!==t.id)]);
+ if(wasLocal)store.set('tests',store.get('tests',[]).filter(x=>x.id!==wasLocal));
+ return{...t,link:shortLink(t)};
+}
+async function listTests(){const loc=store.get('tests',[]).map(x=>({...x,local:true}));return G?[...(await readIndex()).list,...loc]:loc}
+async function removeTest(t){if(t.local)return void store.set('tests',store.get('tests',[]).filter(x=>x.id!==t.id));
+ const f=await getFile(`tests/${t.id}.txt`);if(f)await gh(`/contents/tests/${t.id}.txt`,{method:'DELETE',body:JSON.stringify({message:'Suppression '+t.id,sha:f.sha})});await editIndex(l=>l.filter(x=>x.id!==t.id))}
+async function publicText(id){
+ try{const r=await fetch(`tests/${id}.txt`,{cache:'no-cache'});if(r.ok)return await r.text()}catch{}
+ const g=guess();if(g)try{const r=await fetch(`https://raw.githubusercontent.com/${g}/HEAD/tests/${id}.txt`,{cache:'no-cache'});if(r.ok)return await r.text()}catch{}
+ return null}
+async function loadTest(m){if(m.local)return{...await unpack(unb64(m.z)),id:m.id,local:true,link:`${site()}#/v/${m.z}`};
+ const x=await getFile(`tests/${m.id}.txt`);if(!x)throw Error('Ce test est introuvable dans le dépôt.');return{...await unseal(x.text,await aes(unb64(m.key))),id:m.id,key:m.key,link:shortLink(m)}}
+
+/* ---------- Pages ---------- */
+const blank=()=>({projet:'',nom:'',expediteur:'',objet:'',preheader:'',html:''});
+let cur=Object.assign(blank(),store.get('brouillon',{}));
+const main=$('#main');
+const SAMPLE=`<!DOCTYPE html>
+<html lang="fr" xmlns:v="urn:schemas-microsoft-com:vml">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width">
+<meta name="color-scheme" content="light dark"><title>La carte de janvier est arrivée</title>
+<style>
+.stack{width:50%}
+@media (max-width:600px){.stack{display:block!important;width:100%!important}.h1{font-size:26px!important}}
+@media (prefers-color-scheme:dark){.bg{background:#101418!important}.box{background:#1c2329!important}.tx{color:#f1f4f6!important}}
+[data-ogsc] .tx{color:#f1f4f6!important}
+</style></head>
+<body class="bg" style="margin:0;background:#eef1f3">
+<table role="presentation" width="100%" cellpadding="0" cellspacing="0" class="bg" bgcolor="#eef1f3"><tr><td align="center" style="padding:24px 12px">
+<!--[if mso]><table role="presentation" width="600" cellpadding="0" cellspacing="0"><tr><td><![endif]-->
+<table role="presentation" width="100%" cellpadding="0" cellspacing="0" class="box" bgcolor="#ffffff" style="max-width:600px;background:#ffffff;border-radius:12px;font-family:Arial,sans-serif">
+<tr><td bgcolor="#7a2f1d" style="padding:40px 32px;background:#7a2f1d;border-radius:12px 12px 0 0"><h1 class="h1" style="margin:0;color:#ffffff;font-size:34px;line-height:1.15">La carte de janvier est arrivée</h1></td></tr>
+<tr><td class="tx" style="padding:28px 32px;color:#22272c;font-size:16px;line-height:1.5">Six nouveaux plats, tous préparés le matin même. Réservez votre table avant le 10 janvier et le dessert est offert.
+<br><br>
+<!--[if mso]><v:roundrect href="https://example.com" style="height:46px;v-text-anchor:middle;width:210px" arcsize="50%" stroke="f" fillcolor="#7a2f1d"><center style="color:#ffffff;font-family:Arial,sans-serif;font-size:16px;font-weight:bold">Réserver une table</center></v:roundrect><![endif]-->
+<!--[if !mso]><!--><a href="https://example.com" style="display:inline-block;background:#7a2f1d;color:#ffffff;padding:13px 28px;border-radius:23px;text-decoration:none;font-weight:bold">Réserver une table</a><!--<![endif]-->
+</td></tr>
+<tr><td style="padding:0 20px 28px"><table role="presentation" width="100%" cellpadding="0" cellspacing="0"><tr>
+<td class="stack tx" valign="top" width="50%" style="padding:12px;color:#22272c;font-size:15px;line-height:1.45"><b>Le midi</b><br>Du mardi au samedi, de 12 h à 14 h.</td>
+<td class="stack tx" valign="top" width="50%" style="padding:12px;color:#22272c;font-size:15px;line-height:1.45"><b>Le soir</b><br>Du jeudi au samedi, de 19 h à 22 h.</td>
+</tr></table></td></tr></table>
+<!--[if mso]></td></tr></table><![endif]-->
+</td></tr></table></body></html>`;
+
+function pageTests(){
+ const right=h('div'),lintBox=h('div',{class:'lint'}),out=h('div',{'aria-live':'polite'}),inp={};
+ const field=(k,l,ph,extra)=>{const i=inp[k]=h('input',{value:cur[k]||'',placeholder:ph,autocomplete:'off',...extra,oninput(){cur[k]=i.value;later()}});return h('label',{class:'f'},h('span',{},l),i)};
+ const ta=h('textarea',{spellcheck:'false',placeholder:'<!DOCTYPE html>…'});ta.value=cur.html;
+ const show=()=>{store.set('brouillon',cur);right.replaceChildren();lintBox.replaceChildren();live=[];
+  if(!cur.html.trim()){right.append(h('div',{class:'empty'},h('h1',{},"Colle le code HTML de ton email"),h('p',{},"Les aperçus Gmail, Outlook, iPhone et Mac s'affichent ici, en mode clair et en mode sombre. Tu peux aussi déposer un fichier .html dans la page."),h('button',{class:'btn',onclick(){Object.assign(cur,{html:SAMPLE,objet:'La carte de janvier est arrivée',expediteur:'Restaurant Exemple'});pageTests()}},'Essayer avec un exemple')));return}
+  board(right,{...cur});
+  const l=lint(cur.html);lintBox.append(h('h2',{},l.length?'Points à vérifier':'Aucun problème courant détecté'),h('ul',{},l.map(([a,b])=>h('li',{},h('b',{},a),b))));
+ };
+ let tm;const later=()=>{clearTimeout(tm);tm=setTimeout(show,450)};
+ const setHtml=v=>{cur.html=v;if(!cur.objet){const m=new DOMParser().parseFromString(v,'text/html').title.trim();if(m){cur.objet=m;inp.objet.value=m}}later()};
+ ta.oninput=()=>setHtml(ta.value);
+ const file=h('input',{type:'file',accept:'.html,.htm,.txt',hidden:true,async onchange(){if(file.files[0]){ta.value=await file.files[0].text();setHtml(ta.value)}}});
+ const doSave=async asNew=>{
+  if(!cur.html.trim()){out.replaceChildren(h('p',{class:'msg err'},"Colle d'abord le code de l'email."));return}
+  if(!cur.nom.trim())cur.nom=inp.nom.value=cur.objet||'Test du '+new Date().toLocaleDateString('fr-FR');
+  if(!cur.projet.trim())cur.projet=inp.projet.value='Sans projet';
+  if(asNew){delete cur.id;delete cur.key;delete cur.local}
+  btns.querySelectorAll('button').forEach(b=>b.disabled=true);out.replaceChildren(h('p',{class:'msg'},'Enregistrement…'));
+  try{cur=await saveTest({...cur});store.set('brouillon',cur);drawBtns();result()}
+  catch(e){console.error(e);out.replaceChildren(h('p',{class:'msg err'},e.status||!(e instanceof TypeError)?e.message:'Impossible de joindre GitHub. Vérifie ta connexion.'));drawBtns()}
+ };
+ const btns=h('div'),drawBtns=()=>btns.replaceChildren(h('button',{class:'btn p',type:'button',onclick:()=>doSave(false)},cur.id?'Enregistrer les modifications':'Enregistrer et créer le lien'),cur.id?h('button',{class:'btn',type:'button',onclick:()=>doSave(true)},'Enregistrer comme nouveau test'):'');
+ const result=()=>{if(!cur.id||!cur.link)return;const i=h('input',{readOnly:true,value:cur.link,'aria-label':'Lien du test',onfocus(){i.select()}}),s=h('p',{class:'msg'});
+  out.replaceChildren(h('div',{class:'done'},h('b',{},'Lien à envoyer au client'),i,h('div',{class:'row'},h('button',{class:'btn',type:'button',onclick:e=>copy(cur.link,e.target)},'Copier le lien'),h('a',{class:'link',href:cur.link,target:'_blank',rel:'noopener'},'Ouvrir')),s));
+  if(cur.local)s.textContent=(location.protocol==='file:'?"Le site n'est pas encore en ligne : ce lien ne marchera que sur cet ordinateur. ":'')+"Lien long, car il contient tout l'email : certaines messageries peuvent le couper. Connecte GitHub dans les réglages pour obtenir un lien court.";
+  else{const id=cur.id;s.textContent='Mise en ligne…';(async()=>{for(let n=0;n<40&&s.isConnected&&cur.id===id;n++){if(await publicText(id)){s.textContent="En ligne. Après une modification, compte jusqu'à 10 minutes avant que le client voie la nouvelle version.";return}await wait(5000)}if(s.isConnected)s.textContent="Le lien n'est pas encore actif. Vérifie que GitHub Pages est activé sur ce dépôt."})()}};
+ main.replaceChildren(h('div',{class:'work'},h('form',{class:'side',onsubmit:e=>e.preventDefault()},
+  h('label',{class:'f'},h('span',{},"Code HTML de l'email"),ta),
+  h('div',{class:'row',style:'margin:-4px 0 16px;gap:16px'},h('button',{class:'link',type:'button',onclick:()=>file.click()},'Ouvrir un fichier'),h('button',{class:'link',type:'button',onclick(){cur=blank();pageTests()}},'Nouveau test'),file),
+  field('projet','Projet ou client','Nom du client',{list:'pj'}),h('datalist',{id:'pj'}),field('nom','Nom du test','Newsletter janvier, V2'),field('expediteur','Expéditeur','Nom affiché'),field('objet','Objet',''),field('preheader','Texte de prévisualisation',''),
+  h('div',{class:'save'},btns,out),lintBox),right));
+ drawBtns();result();show();
+ listTests().then(l=>$('#pj')?.append(...[...new Set(l.map(x=>x.projet))].map(p=>h('option',{value:p})))).catch(()=>{});
+}
+addEventListener('dragover',e=>{if(location.hash.startsWith('#/tests'))e.preventDefault()});
+addEventListener('drop',async e=>{if(!location.hash.startsWith('#/tests'))return;const f=e.dataTransfer.files[0];if(!f)return;e.preventDefault();cur={...blank(),projet:cur.projet,expediteur:cur.expediteur,html:await f.text()};cur.objet=new DOMParser().parseFromString(cur.html,'text/html').title.trim();pageTests()});
+
+async function pageProjets(){
+ const box=h('div',{},h('p',{class:'msg'},'Chargement…')),q=h('input',{type:'search',placeholder:'Rechercher','aria-label':'Rechercher un projet ou un test',oninput:()=>draw()});let list=[];
+ main.replaceChildren(h('div',{class:'page'},h('div',{class:'ph'},h('h1',{},'Projets'),q),box));
+ const fail=e=>box.prepend(h('p',{class:'msg err',role:'alert'},e.message));
+ const draw=()=>{
+  const s=q.value.toLowerCase(),m=new Map();for(const t of list)if(!s||[t.projet,t.nom,t.objet].join(' ').toLowerCase().includes(s)){m.has(t.projet)||m.set(t.projet,[]);m.get(t.projet).push(t)}
+  box.replaceChildren();
+  if(!G)box.append(h('p',{class:'msg'},"Seuls les tests enregistrés dans ce navigateur sont visibles. ",h('button',{class:'link',onclick:openCfg},'Connecter GitHub pour voir ceux de l\'équipe')));
+  if(!m.size)box.append(h('p',{},s?'Aucun résultat pour cette recherche.':'Aucun test enregistré. ',s?'':h('a',{href:'#/tests',class:'link',style:'font-size:inherit'},'Faire un premier test')));
+  for(const [p,ts] of [...m].sort((a,b)=>b[1][0].date.localeCompare(a[1][0].date)))box.append(h('section',{class:'proj'},h('h2',{},p+' ',h('small',{},ts.length+(ts.length>1?' tests':' test'))),ts.sort((a,b)=>b.date.localeCompare(a.date)).map(t=>h('div',{class:'t'},
+   h('div',{},h('b',{},t.nom),h('small',{},new Date(t.date).toLocaleString('fr-FR',{dateStyle:'medium',timeStyle:'short'})+(t.local&&G?', sur cet ordinateur seulement':''))),
+   h('button',{class:'btn',onclick:async()=>{try{cur={...blank(),...await loadTest(t)};location.hash='#/tests'}catch(e){fail(e)}}},'Ouvrir'),
+   h('button',{class:'btn',onclick:e=>copy(t.local?`${site()}#/v/${t.z}`:shortLink(t),e.target)},'Copier le lien'),
+   h('button',{class:'btn d',onclick:async()=>{if(await ask('Supprimer ce test ?',`« ${t.nom} » sera supprimé et son lien ne fonctionnera plus pour le client.`,[['Supprimer',1,'p'],['Annuler',0]]))try{await removeTest(t);if(cur.id===t.id){cur=blank();store.set('brouillon',cur)}list=list.filter(x=>x!==t);draw()}catch(e){fail(e)}}},'Supprimer')))));
+ };
+ try{list=await listTests();draw()}catch(e){list=store.get('tests',[]).map(x=>({...x,local:true}));draw();fail(e instanceof TypeError?Error('Impossible de joindre GitHub. Vérifie ta connexion.'):e)}
+}
+async function pageClient(kind,arg){
+ $('#top').hidden=true;main.replaceChildren(h('div',{class:'empty'},h('p',{},'Chargement des aperçus…')));
+ let t=null;
+ try{if(kind==='v')t=await unpack(unb64(arg));else{const [id,key]=arg.split('.');if(!/^[\w-]+$/.test(id))throw 0;const s=await publicText(id);if(s)t=await unseal(s,await aes(unb64(key)))}}catch(e){console.error(e)}
+ if(!t){main.replaceChildren(h('div',{class:'empty'},h('h1',{},'Ces aperçus sont introuvables'),h('p',{},"Le lien est peut-être incomplet, ou le test vient d'être créé et n'est pas encore en ligne. Réessaie dans une minute."),h('button',{class:'btn',onclick:()=>location.reload()},'Réessayer')));return}
+ document.title=t.nom+' : aperçus email';
+ const r=h('div');main.replaceChildren(h('div',{class:'chead'},h('h1',{},t.nom),h('p',{},`${t.projet}, le ${new Date(t.date).toLocaleDateString('fr-FR',{dateStyle:'long'})}. Aperçus simulés : de légères différences sont possibles selon les appareils et les versions.`)),r);board(r,t);
+}
+function route(){
+ const m=location.hash.match(/^#\/(\w+)\/?(.*)$/)||[],p=m[1];live=[];document.title='Aperçus email';$('#top').hidden=false;
+ if((p==='t'||p==='v')&&m[2])return pageClient(p,m[2]);
+ if(p!=='projets'&&p!=='tests'){location.replace('#/tests');return}
+ document.querySelectorAll('nav a').forEach(a=>a.getAttribute('href')==='#/'+p?a.setAttribute('aria-current','page'):a.removeAttribute('aria-current'));
+ p==='projets'?pageProjets():pageTests();
+}
+function openCfg(){$('#cRepo').value=G?.repo||guess();$('#cTok').value=G?.token||'';$('#cPw').value=G?.pw||'';$('#cErr').textContent='';$('#cOut').hidden=!G;$('#cfg').showModal()}
+const cfgLabel=()=>$('#cfgBtn').textContent=G?'GitHub connecté':'Réglages GitHub';
+$('#cfgBtn').onclick=openCfg;
+$('#cOut').onclick=()=>{G=null;store.set('github',null);cfgLabel();$('#cfg').close();route()};
+$('#cOk').onclick=async()=>{
+ const g={repo:$('#cRepo').value.trim().replace(/^https?:\/\/github\.com\//,'').replace(/\.git$|\/$/g,''),token:$('#cTok').value.trim(),pw:$('#cPw').value},E=$('#cErr');
+ if(!/^[\w.-]+\/[\w.-]+$/.test(g.repo)||!g.token||g.pw.length<8){E.textContent="Remplis les trois champs. Le mot de passe doit faire au moins 8 caractères.";return}
+ $('#cOk').disabled=true;E.textContent='';
+ try{const r=await gh('',{},g);if(!r)throw Error("Dépôt introuvable avec ce jeton. Vérifie son nom et l'accès donné au jeton.");await readIndex(g);G=g;store.set('github',g);cfgLabel();$('#cfg').close();route()}
+ catch(e){E.textContent=e instanceof TypeError?'Impossible de joindre GitHub. Vérifie ta connexion.':e.message}finally{$('#cOk').disabled=false}
+};
+addEventListener('hashchange',route);cfgLabel();route();
+</script>
+</body>
+</html>
