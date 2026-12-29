@@ -122,7 +122,8 @@ dialog ol{padding-left:20px}
   <label class="f"><span>Dépôt (propriétaire/nom)</span><input id="cRepo" placeholder="mon-agence/apercus" autocomplete="off"></label>
   <label class="f"><span>Jeton GitHub</span><input id="cTok" type="password" autocomplete="off"></label>
   <label class="f"><span>Mot de passe d'équipe</span><input id="cPw" type="password" autocomplete="off"></label>
-  <p>Toute l'équipe utilise le même mot de passe : il protège la liste des projets. Les clients n'en ont pas besoin.</p>
+  <p>Choisis-le toi-même : il protège la liste des projets. Tes collègues le taperont une seule fois, les clients jamais.</p>
+  <div class="done" id="cInv" style="margin-bottom:16px"><b>Inviter tes collègues</b><p style="margin:4px 0 8px">Envoie-leur ce lien, et le mot de passe d'équipe à part. Ils n'ont besoin ni de compte GitHub ni de jeton.</p><button class="btn" id="cInvB" type="button">Copier le lien d'invitation</button></div>
   <p class="msg err" id="cErr" role="alert"></p>
   <div class="row"><button class="btn p" id="cOk" value="x" type="button">Se connecter</button><button class="btn" value="no">Fermer</button><button class="link" id="cOut" type="button">Se déconnecter</button></div>
 </form></dialog>
@@ -578,16 +579,28 @@ async function pageClient(kind,arg){
  document.title=t.nom+' : aperçus email';
  const r=h('div');main.replaceChildren(h('div',{class:'chead'},h('h1',{},t.nom),h('p',{},`${t.projet}, le ${new Date(t.date).toLocaleDateString('fr-FR',{dateStyle:'long'})}. Aperçus simulés : de légères différences sont possibles selon les appareils et les versions.`)),r);board(r,t);
 }
+async function inviteLink(){const x=await seal({token:G.token},await teamKey(G));return `${site()}#/equipe/${b64u(new TextEncoder().encode(JSON.stringify([G.repo,x])))}`}
+function pageInvite(arg){
+ let repo,x;try{[repo,x]=JSON.parse(new TextDecoder().decode(unb64(arg)))}catch{main.replaceChildren(h('div',{class:'empty'},h('h1',{},"Ce lien d'invitation est incomplet"),h('p',{},'Demande à la personne qui te l\'a envoyé de le copier à nouveau.')));return}
+ const i=h('input',{type:'password',autocomplete:'current-password'}),e=h('p',{class:'msg err',role:'alert'}),b=h('button',{class:'btn p'},'Rejoindre');
+ main.replaceChildren(h('form',{class:'empty',onsubmit:async ev=>{ev.preventDefault();b.disabled=true;e.textContent='';
+  const g={repo,pw:i.value};let ok=false;
+  try{g.token=(await unseal(x,await teamKey(g))).token;ok=true;await readIndex(g);G=g;store.set('github',g);cfgLabel();location.hash='#/projets'}
+  catch(er){e.textContent=!ok?"Ce mot de passe n'est pas le bon.":er instanceof TypeError?'Impossible de joindre GitHub. Vérifie ta connexion.':er.message}finally{b.disabled=false}}},
+  h('h1',{},"Rejoindre l'équipe"),h('p',{},"Tape le mot de passe d'équipe. Tu n'auras à le faire qu'une fois sur cet ordinateur."),h('label',{class:'f'},h('span',{},"Mot de passe d'équipe"),i),e,b));i.focus();
+}
 function route(){
  const m=location.hash.match(/^#\/(\w+)\/?(.*)$/)||[],p=m[1];live=[];document.title='Aperçus email';$('#top').hidden=false;
  if((p==='t'||p==='v')&&m[2])return pageClient(p,m[2]);
+ if(p==='equipe'&&m[2])return pageInvite(m[2]);
  if(p!=='projets'&&p!=='tests'){location.replace('#/tests');return}
  document.querySelectorAll('nav a').forEach(a=>a.getAttribute('href')==='#/'+p?a.setAttribute('aria-current','page'):a.removeAttribute('aria-current'));
  p==='projets'?pageProjets():pageTests();
 }
-function openCfg(){$('#cRepo').value=G?.repo||guess();$('#cTok').value=G?.token||'';$('#cPw').value=G?.pw||'';$('#cErr').textContent='';$('#cOut').hidden=!G;$('#cfg').showModal()}
+function openCfg(){$('#cRepo').value=G?.repo||guess();$('#cTok').value=G?.token||'';$('#cPw').value=G?.pw||'';$('#cErr').textContent='';$('#cOut').hidden=$('#cInv').hidden=!G;$('#cfg').showModal()}
 const cfgLabel=()=>$('#cfgBtn').textContent=G?'GitHub connecté':'Réglages GitHub';
 $('#cfgBtn').onclick=openCfg;
+$('#cInvB').onclick=async e=>copy(await inviteLink(),e.target);
 $('#cOut').onclick=()=>{G=null;store.set('github',null);cfgLabel();$('#cfg').close();route()};
 $('#cOk').onclick=async()=>{
  const g={repo:$('#cRepo').value.trim().replace(/^https?:\/\/github\.com\//,'').replace(/\.git$|\/$/g,''),token:$('#cTok').value.trim(),pw:$('#cPw').value},E=$('#cErr');
