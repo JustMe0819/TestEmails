@@ -452,13 +452,15 @@ function lint(html){
 
 /* ---------- Stockage : GitHub chiffré, ou ce navigateur ---------- */
 let G=store.get('github',null);
+/* membre = connecté par invitation (les anciennes connexions se reconnaissent à l'ordre des champs) */
+const isMember=()=>!!G&&(G.member??Object.keys(G)[1]==='pw');
 const guess=()=>{const m=location.hostname.match(/^(.+)\.github\.io$/);if(!m)return '';return m[1]+'/'+(location.pathname.split('/')[1]&&!/\.html$/.test(location.pathname.split('/')[1])?location.pathname.split('/')[1]:m[1]+'.github.io')};
 async function gh(path,opt={},g=G){const r=await fetch(`https://api.github.com/repos/${g.repo}${path}`,{cache:'no-store',...opt,headers:{Authorization:'Bearer '+g.token,Accept:'application/vnd.github+json','X-GitHub-Api-Version':'2022-11-28'}});
  if(r.status===404)return null;if(!r.ok){const e=Error(r.status===401?'Le jeton GitHub est refusé ou expiré.':r.status===403?"Le jeton n'a pas le droit d'écrire dans ce dépôt.":'GitHub a répondu avec une erreur ('+r.status+').');e.status=r.status;throw e}return r.status===204?{}:r.json()}
 const teamKey=async g=>{const k=await crypto.subtle.importKey('raw',new TextEncoder().encode(g.pw),'PBKDF2',false,['deriveKey']);return crypto.subtle.deriveKey({name:'PBKDF2',hash:'SHA-256',iterations:300000,salt:new TextEncoder().encode('apercus:'+g.repo.toLowerCase())},k,{name:'AES-GCM',length:256},false,['encrypt','decrypt'])};
 const getFile=async(p,g)=>{const f=await gh('/contents/'+p,{},g);return f?{sha:f.sha,text:atob(f.content.replace(/\s/g,''))}:null};
 const putFile=(p,text,sha,msg)=>gh('/contents/'+p,{method:'PUT',body:JSON.stringify({message:msg,content:btoa(text),sha})}).then(r=>{if(!r)throw Error("Dépôt introuvable, ou jeton sans droit d'écriture.");return r});
-async function readIndex(g=G){const f=await getFile('tests/index.txt',g);if(!f)return{list:[]};try{return{list:await unseal(f.text,await teamKey(g)),sha:f.sha}}catch{throw Error("Le mot de passe d'équipe ne correspond pas à celui déjà utilisé.")}}
+async function readIndex(g=G){const f=await getFile('tests/index.txt',g);if(!f)return{list:[]};try{return{list:await unseal(f.text,await teamKey(g)),sha:f.sha}}catch{throw Error(g===G&&isMember()?"Le mot de passe d'équipe a changé. Demande un nouveau lien d'invitation.":"Le mot de passe d'équipe ne correspond pas à celui déjà utilisé.")}}
 async function editIndex(fn){for(let i=0;;i++){const x=await readIndex();const l=fn(x.list);try{return await putFile('tests/index.txt',await seal(l,await teamKey(G)),x.sha,'Mise à jour de la liste')}catch(e){if(i>4||![409,422].includes(e.status))throw e;await wait(400+Math.random()*900)}}}
 const site=()=>location.href.split('#')[0];
 const shortLink=t=>`${site()}#/t/${t.id}.${t.key}`;
@@ -584,7 +586,7 @@ function pageInvite(arg){
  let repo,x;try{[repo,x]=JSON.parse(new TextDecoder().decode(unb64(arg)))}catch{main.replaceChildren(h('div',{class:'empty'},h('h1',{},"Ce lien d'invitation est incomplet"),h('p',{},'Demande à la personne qui te l\'a envoyé de le copier à nouveau.')));return}
  const i=h('input',{type:'password',autocomplete:'current-password'}),e=h('p',{class:'msg err',role:'alert'}),b=h('button',{class:'btn p'},'Rejoindre');
  main.replaceChildren(h('form',{class:'empty',onsubmit:async ev=>{ev.preventDefault();b.disabled=true;e.textContent='';
-  const g={repo,pw:i.value};let ok=false;
+  const g={repo,pw:i.value,member:true};let ok=false;
   try{g.token=(await unseal(x,await teamKey(g))).token;ok=true;await readIndex(g);G=g;store.set('github',g);cfgLabel();location.hash='#/projets'}
   catch(er){e.textContent=!ok?"Ce mot de passe n'est pas le bon.":er instanceof TypeError?'Impossible de joindre GitHub. Vérifie ta connexion.':er.message}finally{b.disabled=false}}},
   h('h1',{},"Rejoindre l'équipe"),h('p',{},"Tape le mot de passe d'équipe. Tu n'auras à le faire qu'une fois sur cet ordinateur."),h('label',{class:'f'},h('span',{},"Mot de passe d'équipe"),i),e,b));i.focus();
@@ -597,16 +599,26 @@ function route(){
  document.querySelectorAll('nav a').forEach(a=>a.getAttribute('href')==='#/'+p?a.setAttribute('aria-current','page'):a.removeAttribute('aria-current'));
  p==='projets'?pageProjets():pageTests();
 }
-function openCfg(){$('#cRepo').value=G?.repo||guess();$('#cTok').value=G?.token||'';$('#cPw').value=G?.pw||'';$('#cErr').textContent='';$('#cOut').hidden=$('#cInv').hidden=!G;$('#cfg').showModal()}
-const cfgLabel=()=>$('#cfgBtn').textContent=G?'GitHub connecté':'Réglages GitHub';
+async function openCfg(){
+ if(isMember()){if(await ask("Connecté à l'équipe","Tes tests sont enregistrés dans l'espace partagé. Les réglages sont gérés par la personne qui t'a invité.",[['Fermer',0,'p'],['Se déconnecter',1]]))logout();return}
+ $('#cRepo').value=G?.repo||guess();$('#cTok').value='';$('#cTok').placeholder=G?'Enregistré. Remplis seulement pour le remplacer':'github_pat_…';$('#cPw').value='';$('#cPw').placeholder=G?'Enregistré. Remplis seulement pour le changer':'';$('#cErr').textContent='';$('#cOut').hidden=$('#cInv').hidden=!G;$('#cfg').showModal()}
+const cfgLabel=()=>$('#cfgBtn').textContent=isMember()?'Équipe':G?'GitHub connecté':'Réglages GitHub';
 $('#cfgBtn').onclick=openCfg;
 $('#cInvB').onclick=async e=>copy(await inviteLink(),e.target);
-$('#cOut').onclick=()=>{G=null;store.set('github',null);cfgLabel();$('#cfg').close();route()};
+function logout(){G=null;store.set('github',null);cfgLabel();$('#cfg').close();route()}
+$('#cOut').onclick=logout;
 $('#cOk').onclick=async()=>{
- const g={repo:$('#cRepo').value.trim().replace(/^https?:\/\/github\.com\//,'').replace(/\.git$|\/$/g,''),token:$('#cTok').value.trim(),pw:$('#cPw').value},E=$('#cErr');
+ const g={repo:$('#cRepo').value.trim().replace(/^https?:\/\/github\.com\//,'').replace(/\.git$|\/$/g,''),token:$('#cTok').value.trim(),pw:$('#cPw').value,member:false},E=$('#cErr'),same=G&&G.repo===g.repo;
+ if(same){g.token=g.token||G.token;g.pw=g.pw||G.pw}
+ const change=same&&g.pw!==G.pw;let changed=false;
  if(!/^[\w.-]+\/[\w.-]+$/.test(g.repo)||!g.token||g.pw.length<8){E.textContent="Remplis les trois champs. Le mot de passe doit faire au moins 8 caractères.";return}
  $('#cOk').disabled=true;E.textContent='';
- try{const r=await gh('',{},g);if(!r)throw Error("Dépôt introuvable avec ce jeton. Vérifie son nom et l'accès donné au jeton.");await readIndex(g);G=g;store.set('github',g);cfgLabel();$('#cfg').close();route()}
+ try{const r=await gh('',{},g);if(!r)throw Error("Dépôt introuvable avec ce jeton. Vérifie son nom et l'accès donné au jeton.");
+  if(change){let old=null;try{old=await readIndex({...g,pw:G.pw})}catch(e){if(e.status||e instanceof TypeError)throw e}
+   if(old?.sha){const w=await gh('/contents/tests/index.txt',{method:'PUT',body:JSON.stringify({message:'Changement du mot de passe',content:btoa(await seal(old.list,await teamKey(g))),sha:old.sha})},g);if(!w)throw Error("Le jeton n'a pas le droit d'écrire dans ce dépôt.")}
+   changed=!!old}
+  await readIndex(g);G=g;store.set('github',g);cfgLabel();$('#cfg').close();route();
+  if(changed&&await ask("Mot de passe changé","Tes collègues n'ont plus accès aux projets. Envoie-leur un nouveau lien d'invitation et le nouveau mot de passe. Les liens clients ne changent pas.",[["Copier le lien d'invitation",1,'p'],['Plus tard',0]]))copy(await inviteLink(),$('#cfgBtn'))}
  catch(e){E.textContent=e instanceof TypeError?'Impossible de joindre GitHub. Vérifie ta connexion.':e.message}finally{$('#cOk').disabled=false}
 };
 addEventListener('hashchange',route);cfgLabel();route();
