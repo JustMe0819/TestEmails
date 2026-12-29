@@ -358,7 +358,7 @@ function card(test,cl,dark,scale){
 const F=Object.assign({fam:'',dev:'',mode:'',zoom:.5},store.get('filtres',{}));
 function seg(label,key,opts,cb){return h('div',{class:'seg',role:'group','aria-label':label},opts.map(([v,l])=>h('button',{type:'button','aria-pressed':String(F[key]===v),onclick(e){F[key]=v;store.set('filtres',F);for(const b of e.target.parentNode.children)b.setAttribute('aria-pressed',String(b===e.target));cb()}},l)))}
 function board(root,test){
- const area=h('div',{class:'board'}),st=h('span',{class:'msg',role:'status'});
+ const area=h('div',{class:'board'});
  const draw=()=>{
   live=[];area.replaceChildren();
   for(const cl of CL){if((F.fam&&cl.fam!==F.fam)||(F.dev&&cl.dev!==F.dev))continue;
@@ -369,13 +369,13 @@ function board(root,test){
   if(!live.length)area.append(h('p',{},'Aucun aperçu pour ces filtres.'));
   live.forEach(c=>c.load());
  };
- const png=h('button',{class:'btn',onclick:()=>exportPng(live,png,st)},'Images (ZIP)');
+ const png=h('button',{class:'btn p',onclick:()=>exportAll(test,png)},'Tout télécharger (ZIP)');
  root.append(h('div',{class:'bar'},
   seg('Messagerie','fam',[['','Toutes'],['gmail','Gmail'],['outlook','Outlook'],['apple','iPhone et Mac']],draw),
   seg('Appareil','dev',[['','Tous'],['bureau','Ordinateur'],['mobile','Mobile']],draw),
   seg('Mode','mode',[['','Clair et sombre'],['clair','Clair'],['sombre','Sombre']],draw),
   seg('Taille','zoom',[[.5,'50 %'],[.75,'75 %'],[1,'100 %']],()=>live.forEach(c=>{c.scale=F.zoom;c.size()})),
-  h('div',{class:'row r'},st,h('button',{class:'btn',onclick:()=>window.print()},'PDF'),png)),area);
+  h('div',{class:'row r'},h('button',{class:'btn',onclick:()=>window.print()},'PDF'),png)),area);
  draw();
 }
 addEventListener('resize',()=>live.forEach(c=>c.size()));
@@ -393,7 +393,7 @@ async function dataUrl(u){
 const URLRE=/url\(\s*(["']?)(.*?)\1\s*\)/g;
 function flat(d){const w=d.defaultView;const go=rs=>{let o='';for(const r of rs){if(r.media&&r.cssRules){if(w.matchMedia(r.conditionText||r.media.mediaText).matches)o+=go(r.cssRules)}else o+=r.cssText+'\n'}return o};let o='';for(const s of d.styleSheets){try{if(!s.media.mediaText||w.matchMedia(s.media.mediaText).matches)o+=go(s.cssRules)}catch{}}return o.replace(/:root\b/g,'html')}
 const imgsOf=c=>[...c.ifr.contentDocument.images].map(i=>i.currentSrc||i.src).filter(u=>/^https?:/.test(u));
-async function raster(c){
+async function raster(c,full){
  const d=c.ifr.contentDocument,W=c.cl.w,H=Math.max(c.height,1),cl=d.documentElement.cloneNode(true),oi=[...d.images],ni=[...cl.querySelectorAll('img')];
  const sub=async s=>{const us=[...new Set([...s.matchAll(URLRE)].map(m=>m[2]))],m={};for(const u of us)m[u]=/^(https?:)?\/\//.test(u)?await dataUrl(new URL(u,location.href).href)||'':u;return s.replace(URLRE,(x,q,u)=>`url("${m[u]}")`)};
  await Promise.all(ni.map(async(n,i)=>{const o=oi[i],u=o.currentSrc||o.src;n.removeAttribute('srcset');if(u&&o.naturalWidth){const x=await dataUrl(u);if(x)n.setAttribute('src',x);else n.removeAttribute('src');if(!x){n.style.setProperty('width',o.offsetWidth+'px','important');n.style.setProperty('height',o.offsetHeight+'px','important')}}else n.removeAttribute('src')}));
@@ -411,25 +411,50 @@ async function raster(c){
  const cut=(t,m)=>{if(x.measureText(t).width<=m)return t;while(t&&x.measureText(t+'…').width>m)t=t.slice(0,-1);return t+'…'};
  x.fillText(cut(`${c.cl.name}, mode ${c.dark?'sombre':'clair'}`,W-32),16,24);x.fillStyle=c.dark?'#eceff2':'#1b1f24';x.font='600 16px system-ui,sans-serif';x.fillText(cut(c.test.objet||c.test.nom||"Objet de l'email",W-32),16,52);x.font='14px system-ui,sans-serif';x.fillText(cut(c.test.expediteur||'Expéditeur',W-32),16,74);
  x.fillStyle=bg;x.fillRect(0,T,W,H);x.drawImage(img,0,T,W,H);
- return new Promise((r,j)=>cv.toBlob(b=>b?r(b):j(Error('image trop grande')),'image/png'));
+ const out=(t,q)=>new Promise((r,j)=>cv.toBlob(b=>b?r(b):j(Error('image trop grande')),t,q));
+ return{png:await out('image/png'),jpg:full&&await out('image/jpeg',.93),pw:cv.width,ph:cv.height,w:W,h:H+T};
+}
+/* PDF : une page par aperçu */
+async function pdf(shots){
+ const enc=new TextEncoder(),parts=[],offs=[];let len=0;const put=x=>{const u=typeof x==='string'?enc.encode(x):x;parts.push(u);len+=u.length},obj=(n,...x)=>{offs[n]=len;put(n+' 0 obj\n');x.forEach(put);put('\nendobj\n')};
+ put('%PDF-1.4\n');put(new Uint8Array([37,226,227,207,211,10]));
+ obj(1,'<</Type/Catalog/Pages 2 0 R>>');obj(2,`<</Type/Pages/Count ${shots.length}/Kids[${shots.map((_,i)=>3+i*3+' 0 R').join(' ')}]>>`);
+ for(const [i,s] of shots.entries()){const n=3+i*3,w=(s.w*.75).toFixed(2),ht=(s.h*.75).toFixed(2),j=new Uint8Array(await s.jpg.arrayBuffer()),c=`q ${w} 0 0 ${ht} 0 0 cm /I Do Q`;
+  obj(n,`<</Type/Page/Parent 2 0 R/MediaBox[0 0 ${w} ${ht}]/Resources<</XObject<</I ${n+1} 0 R>>>>/Contents ${n+2} 0 R>>`);
+  obj(n+1,`<</Type/XObject/Subtype/Image/Width ${s.pw}/Height ${s.ph}/ColorSpace/DeviceRGB/BitsPerComponent 8/Filter/DCTDecode/Length ${j.length}>>\nstream\n`,j,'\nendstream');
+  obj(n+2,`<</Length ${c.length}>>\nstream\n${c}\nendstream`)}
+ const x=len,N=offs.length;put(`xref\n0 ${N}\n0000000000 65535 f \n`+offs.slice(1).map(o=>String(o).padStart(10,'0')+' 00000 n \n').join('')+`trailer\n<</Size ${N}/Root 1 0 R>>\nstartxref\n${x}\n%%EOF`);
+ return new Uint8Array(await new Blob(parts).arrayBuffer());
 }
 const CRC=(()=>{const t=[];for(let n=0;n<256;n++){let c=n;for(let k=0;k<8;k++)c=c&1?0xedb88320^c>>>1:c>>>1;t[n]=c>>>0}return u=>{let c=~0;for(const b of u)c=t[(c^b)&255]^c>>>8;return ~c>>>0}})();
 function zip(files){const parts=[],cd=[];let off=0,size=0;for(const [name,u] of files){const n=new TextEncoder().encode(name),c=CRC(u),hd=(sig,extra)=>{const b=new DataView(new ArrayBuffer(extra?46:30));let p=0;const w=(v,s)=>{s===4?b.setUint32(p,v,true):b.setUint16(p,v,true);p+=s};w(sig,4);if(extra)w(20,2);w(20,2);w(0x800,2);w(0,2);w(0,2);w(0x5d9d,2);w(c,4);w(u.length,4);w(u.length,4);w(n.length,2);w(0,2);if(extra){w(0,2);w(0,2);w(0,2);w(0,4);w(off,4)}return new Uint8Array(b.buffer)};
  parts.push(hd(0x04034b50),n,u);const e=hd(0x02014b50,1);cd.push(e,n);size+=e.length+n.length;off+=30+n.length+u.length}
  const e=new DataView(new ArrayBuffer(22));e.setUint32(0,0x06054b50,true);e.setUint16(8,files.length,true);e.setUint16(10,files.length,true);e.setUint32(12,size,true);e.setUint32(16,off,true);return new Blob([...parts,...cd,new Uint8Array(e.buffer)],{type:'application/zip'})}
 function save(b,n){const a=h('a',{href:URL.createObjectURL(b),download:n});document.body.append(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(a.href),20000)}
-async function exportPng(cs,btn,st){
- if(!cs.length)return;const old=btn.textContent;btn.disabled=true;btn.textContent='Préparation…';if(st)st.textContent='';
+const DIR={'gmail-web':['Gmail','ordinateur'],'gmail-ios':['Gmail','application-iphone'],'gmail-android':['Gmail','application-android'],'outlook-win':['Outlook','classique-windows'],'outlook-web':['Outlook','nouvel-outlook'],'outlook-app':['Outlook','application-mobile'],iphone:['iPhone','apple-mail'],mac:['Mac','apple-mail']};
+/* tous les aperçus, même ceux masqués par les filtres */
+async function exportAll(test,btn){
+ btn.disabled=true;const box=h('div',{'aria-hidden':'true',style:'position:absolute;left:0;top:0;width:1px;height:1px;overflow:hidden;visibility:hidden'}),cs=CL.flatMap(cl=>[card(test,cl,false,1),card(test,cl,true,1)]);
+ document.body.append(box);box.append(...cs.map(c=>c.el));cs.forEach(c=>c.load());
+ const old=btn.textContent;btn.textContent='Préparation…';
+ for(let i=0;i<60;i++){await wait(250);if(cs.every(c=>[...c.ifr.contentDocument.images].every(x=>x.complete)))break}
+ await wait(250);btn.textContent=old;
+ try{await exportPng(cs,btn,true)}finally{box.remove()}
+}
+async function exportPng(cs,btn,all){
+ if(!cs.length)return;const old=btn.textContent;btn.disabled=true;btn.textContent='Préparation…';
  try{
   const us=[...new Set(cs.flatMap(imgsOf))],r=await Promise.all(us.map(dataUrl)),ko=r.filter(x=>!x).length;
   if(ko&&!proxy){
    const a=await ask('Images protégées',`${ko} image${ko>1?'s':''} de cet email ${ko>1?'refusent':'refuse'} la copie par le navigateur. Le service externe wsrv.nl peut les récupérer : il recevra uniquement l'adresse de ces images. Sinon, l'export PDF les inclut sans intermédiaire.`,[['Utiliser wsrv.nl','proxy','p'],['Exporter en PDF','pdf'],['Exporter sans ces images','sans']]);
    if(!a)return;if(a==='pdf'){btn.disabled=false;window.print();return}if(a==='proxy')proxy=true;
   }
-  const base=slug(cs[0].test.nom||cs[0].test.objet),files=[];let i=0;
-  for(const c of cs){btn.textContent=`Image ${++i} sur ${cs.length}`;files.push([`${base}_${c.cl.id}_${c.dark?'sombre':'clair'}.png`,await raster(c)])}
-  if(files.length===1)save(files[0][1],files[0][0]);
-  else{const z=[];for(const [n,b] of files)z.push([n,new Uint8Array(await b.arrayBuffer())]);save(zip(z),base+'_apercus.zip')}
+  const base=slug(cs[0].test.nom||cs[0].test.objet);let i=0;
+  if(!all){const c=cs[0];save((await raster(c)).png,`${base}_${c.cl.id}_${c.dark?'sombre':'clair'}.png`);return}
+  const z=[],dirs={};
+  for(const c of cs){btn.textContent=`Aperçu ${++i} sur ${cs.length}`;const [d,n]=DIR[c.cl.id],s=await raster(c,true);(dirs[d]??=[]).push(s);z.push([`${d}/${n}_${c.dark?'sombre':'clair'}.png`,new Uint8Array(await s.png.arrayBuffer())])}
+  for(const d in dirs)z.push([`${d}/${d}_tous-les-apercus.pdf`,await pdf(dirs[d])]);
+  save(zip(z),base+'_apercus.zip');
  }catch(e){console.error(e);await ask("L'export n'a pas abouti","Essaie avec Chrome ou Edge, ou utilise l'export PDF.",[['Fermer',1]])}
  finally{btn.disabled=false;btn.textContent=old}
 }
