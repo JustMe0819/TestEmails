@@ -91,9 +91,11 @@ dialog::backdrop{background:#0008}
 dialog h2{margin:0 0 8px;font-size:20px}
 dialog p,dialog ol{font-size:14px;color:var(--soft)}
 dialog ol{padding-left:20px}
+.up{position:fixed;right:20px;bottom:20px;z-index:9;width:48px;height:48px;border-radius:50%;border:2px solid #fff;background:var(--acc);color:#fff;display:grid;place-items:center;box-shadow:0 3px 12px #0005}
+.up:hover{background:#084a3b}
 @media(max-width:900px){.work{grid-template-columns:minmax(0,1fr)}.side{position:static;height:auto;border:0;border-bottom:1px solid var(--line)}.bar{position:static}.bar .r{margin-left:0}}
 @media print{
- .top,.side,.bar,.cap button,.grp>p,dialog,.chead{display:none!important}
+ .top,.up,.side,.bar,.cap button,.grp>p,dialog,.chead{display:none!important}
  body,.board{background:#fff;padding:0}
  .work{display:block}.grp{margin:0}.grp h2{display:none}.pair{display:block}
  .card{break-after:page;break-inside:avoid}
@@ -110,6 +112,7 @@ dialog ol{padding-left:20px}
   <button class="r" id="cfgBtn">Réglages GitHub</button>
 </header>
 <main id="main"></main>
+<button class="up" id="up" aria-label="Remonter en haut" title="Remonter en haut" hidden><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 20V4M5 11l7-7 7 7"/></svg></button>
 
 <dialog id="cfg"><form method="dialog">
   <h2>Connexion à GitHub</h2>
@@ -480,7 +483,8 @@ async function listTests(){const loc=store.get('tests',[]).map(x=>({...x,local:t
 async function removeTest(t){if(t.local)return void store.set('tests',store.get('tests',[]).filter(x=>x.id!==t.id));
  const f=await getFile(`tests/${t.id}.txt`);if(f)await gh(`/contents/tests/${t.id}.txt`,{method:'DELETE',body:JSON.stringify({message:'Suppression '+t.id,sha:f.sha})});await editIndex(l=>l.filter(x=>x.id!==t.id))}
 async function publicText(id){
- try{const r=await fetch(`tests/${id}.txt`,{cache:'no-cache'});if(r.ok)return await r.text()}catch{}
+ /* certains hébergeurs renvoient la page d'accueil quand un fichier n'existe pas encore */
+ try{const r=await fetch(`tests/${id}.txt`,{cache:'no-cache'});if(r.ok){const t=(await r.text()).trim();if(/^[A-Za-z0-9+/=]+$/.test(t))return t}}catch{}
  const g=guess();if(g)try{const r=await fetch(`https://raw.githubusercontent.com/${g}/HEAD/tests/${id}.txt`,{cache:'no-cache'});if(r.ok)return await r.text()}catch{}
  return null}
 async function loadTest(m){if(m.local)return{...await unpack(unb64(m.z)),id:m.id,local:true,link:`${site()}#/v/${m.z}`};
@@ -621,6 +625,11 @@ $('#cOk').onclick=async()=>{
   if(changed&&await ask("Mot de passe changé","Tes collègues n'ont plus accès aux projets. Envoie-leur un nouveau lien d'invitation et le nouveau mot de passe. Les liens clients ne changent pas.",[["Copier le lien d'invitation",1,'p'],['Plus tard',0]]))copy(await inviteLink(),$('#cfgBtn'))}
  catch(e){E.textContent=e instanceof TypeError?'Impossible de joindre GitHub. Vérifie ta connexion.':e.message}finally{$('#cOk').disabled=false}
 };
+addEventListener('scroll',()=>{$('#up').hidden=scrollY<400},{passive:true});
+$('#up').onclick=()=>{const behavior=matchMedia('(prefers-reduced-motion:reduce)').matches?'auto':'smooth',sv=$('.save'),sd=$('.side');
+ /* petit écran : le formulaire est long, on va droit au bouton Enregistrer */
+ if(sv&&innerWidth<=900)return sv.scrollIntoView({behavior,block:'center'});
+ scrollTo({top:0,behavior});if(sd)sd.scrollTo({top:sv.offsetTop-sd.clientHeight/2,behavior})};
 addEventListener('hashchange',route);cfgLabel();route();
 </script>
 </body>
